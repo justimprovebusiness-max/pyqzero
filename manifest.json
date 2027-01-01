@@ -1,6 +1,6 @@
 {
-  "name": "PYQZero Private AI",
-  "short_name": "PYQZero AI",
+  "name": "PYQZero — JEE & NEET PYQs",
+  "short_name": "PYQZero",
   "description": "Zero repeats. Solve only the verified unique JEE Main & NEET UG chapterwise PYQs.",
   "start_url": "./index.html",
   "scope": "./",

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pyqzero-private-ai-v14-landing-home';
+const CACHE_NAME = 'pyqzero-v15-interface-fixes';
 const CORE_ASSETS = [
   "./",
   "./index.html",

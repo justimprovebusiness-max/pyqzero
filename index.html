@@ -3,8 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PYQZero — Unique JEE Main &amp; NEET UG PYQs</title>
+  <title>PYQZero — JEE &amp; NEET PYQs</title>
   <meta name="description" content="Zero repeats. Practice only verified unique chapterwise PYQs for JEE Main and NEET UG across Class 11 & 12 PCMB." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PYQZero" />
+  <meta property="og:title" content="PYQZero — JEE &amp; NEET PYQs" />
+  <meta property="og:description" content="Zero repeats. Practice only verified unique chapterwise PYQs for JEE Main and NEET UG across Class 11 &amp; 12 PCMB." />
+  <meta property="og:url" content="https://justimprovebusiness-max.github.io/pyqzero/" />
+  <meta property="og:image" content="https://justimprovebusiness-max.github.io/pyqzero/assets/icon-512.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="PYQZero — JEE &amp; NEET PYQs" />
+  <meta name="twitter:description" content="Zero repeats. Practice only verified unique chapterwise PYQs for JEE Main and NEET UG across Class 11 &amp; 12 PCMB." />
+  <meta name="twitter:image" content="https://justimprovebusiness-max.github.io/pyqzero/assets/icon-512.png" />
   <meta name="theme-color" content="#0a0c10" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="PYQZero" />
@@ -413,6 +423,25 @@
       #pzTabBar button.active { color: var(--accent); background: var(--accent-soft); }
     }
     @media (max-width: 359px) { #brandHomeBtn { display: none; } }
+    /* === readability: min 12px text + 40px tap targets === */
+    .text-\[9px\], .text-\[10px\], .text-\[11px\] { font-size: 12px !important; line-height: 1.4; }
+    @media (min-width: 640px) { .sm\:text-\[11px\] { font-size: 12px !important; line-height: 1.4; } }
+    #pzTabBar button { font-size: 12px; }
+    @media (max-width: 767px) {
+      #hubPanelTools button div div:first-child { font-size: 12px; }
+      #pzTabBar button { font-size: 12px; }
+    }
+    button.py-0\.5, button.py-1, button.py-1\.5, button.py-2,
+    .exam-btn, .calc-tab-btn, .calc-cat-btn, .tk-tab-btn,
+    .th-subj-btn, .th-ch-btn, .th-sol-btn, .cls-btn, .s-goal-btn {
+      min-height: 40px;
+    }
+    .pz-icon-btn { width: 40px; height: 40px; }
+    #openProModalBtn, #pzAuthBtn { min-height: 40px; }
+    #miniPalette .pal-btn { min-width: 40px; min-height: 40px; }
+    /* chapter checkbox stays 16px visually, hit area grows to ~40px */
+    .ch-select-cb { position: relative; }
+    .ch-select-cb::after { content: ''; position: absolute; inset: -12px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden antialiased selection:bg-orange-500/20">
@@ -898,7 +927,7 @@
           </button>
           <div>
             <h2 class="text-lg font-bold tracking-tight">Calculation Hacks &amp; Approximation Trainer</h2>
-            <p class="text-xs text-muted">Solve ugly JEE &amp; NEET numericals in seconds without a calculator</p>
+            <p id="calcViewSub" class="text-xs text-muted">Solve ugly numericals in seconds without a calculator</p>
           </div>
         </div>
 
@@ -924,8 +953,8 @@
             <span>Home</span>
           </button>
           <div>
-            <h2 class="text-lg font-bold tracking-tight">Theory Questions Vault (JEE Main &amp; NEET UG)</h2>
-            <p class="text-xs text-muted">High-yield Statement, Assertion-Reason &amp; Match-List PYQs for JEE Main &amp; NEET UG</p>
+            <h2 id="theoryViewTitle" class="text-lg font-bold tracking-tight">Theory Questions Vault</h2>
+            <p id="theoryViewSub" class="text-xs text-muted">High-yield Statement, Assertion-Reason &amp; Match-List PYQs</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
@@ -934,7 +963,6 @@
         </div>
       </div>
 
-      <div id="theoryExamBar" class="flex items-center gap-2 flex-wrap"></div>
       <div id="theorySubjectBar" class="flex items-center gap-2 flex-wrap"></div>
       <div id="theoryChapterBar" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
       <div id="theoryListHost" class="space-y-4"></div>
@@ -950,8 +978,8 @@
             <span>Home</span>
           </button>
           <div>
-            <h2 class="text-lg font-bold tracking-tight">Exam Toolkit (JEE Main &amp; NEET UG 2027)</h2>
-            <p class="text-xs text-muted">Important Dates, High-Weightage Chapters, NTA Syllabus &amp; Must-Know Reactions</p>
+            <h2 id="toolkitViewTitle" class="text-lg font-bold tracking-tight">Exam Toolkit</h2>
+            <p id="toolkitViewSub" class="text-xs text-muted">Important Dates, High-Weightage Chapters, NTA Syllabus &amp; Must-Know Reactions</p>
           </div>
         </div>
       </div>
@@ -2489,11 +2517,18 @@
 
       if (!deck.length) {
         counterEl.textContent = '0 / 0';
+        const emptyCopy = state.specialDeck === 'BOOKMARKED'
+          ? { h: 'Abhi kuch saved nahi', p: 'Question par bookmark dabao, woh yahan saved milega.', b: 'Practice shuru karo' }
+          : state.specialDeck === 'MISTAKES'
+            ? { h: 'Abhi koi mistake nahi — badhiya!', p: 'Galat hue questions yahan aayenge, taaki tum unhe dobara revise kar sako.', b: 'Practice shuru karo' }
+            : state.specialDeck === 'DUE_REVISION'
+              ? { h: 'Abhi revision due nahi hai', p: 'Practice karte raho — revise karne wale questions yahan time par aayenge.', b: 'Practice shuru karo' }
+              : { h: 'No questions in this view', p: 'Switch off the High-RF filter or return to pick another chapter.', b: `Back to ${backLabel}` };
         host.innerHTML = `
           <div class="py-10 text-center space-y-3">
-            <h3 class="font-semibold text-sm">No questions in this view</h3>
-            <p class="text-xs text-muted max-w-xs mx-auto">Switch off the High-RF filter or return to pick another chapter.</p>
-            <button id="emptyBackBtn" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 transition">Back to ${backLabel}</button>
+            <h3 class="font-semibold text-sm">${emptyCopy.h}</h3>
+            <p class="text-xs text-muted max-w-xs mx-auto">${emptyCopy.p}</p>
+            <button id="emptyBackBtn" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 transition">${emptyCopy.b}</button>
           </div>
         `;
         document.getElementById('emptyBackBtn').addEventListener('click', () => {
@@ -3092,6 +3127,8 @@
     const CALC_DRILLS = [{"id": "c1", "cat": "Constants", "title": "Photon Energy (4000 Å)", "q": "Find the energy (in eV) of a photon of wavelength \\(\\lambda = 4000\\,\\text{Å}\\).", "ans": 3.1, "tol": 0.09, "unit": "eV", "trick": "Use \\(E = \\frac{12400}{\\lambda(\\text{Å})} = \\frac{12400}{4000} = 3.10\\,\\text{eV}\\)."}, {"id": "c2", "cat": "Constants", "title": "Photon Energy (6200 Å)", "q": "Find the energy (in eV) of a photon of wavelength \\(\\lambda = 6200\\,\\text{Å}\\).", "ans": 2.0, "tol": 0.06, "unit": "eV", "trick": "Use \\(E = \\frac{12400}{\\lambda(\\text{Å})} = \\frac{12400}{6200} = 2.00\\,\\text{eV}\\)."}, {"id": "c3", "cat": "Constants", "title": "Photon Energy (2000 Å)", "q": "Find the energy (in eV) of a photon of wavelength \\(\\lambda = 2000\\,\\text{Å}\\).", "ans": 6.2, "tol": 0.19, "unit": "eV", "trick": "Use \\(E = \\frac{12400}{\\lambda(\\text{Å})} = \\frac{12400}{2000} = 6.20\\,\\text{eV}\\)."}, {"id": "c4", "cat": "Constants", "title": "Photon Energy (3100 Å)", "q": "Find the energy (in eV) of a photon of wavelength \\(\\lambda = 3100\\,\\text{Å}\\).", "ans": 4.0, "tol": 0.12, "unit": "eV", "trick": "Use \\(E = \\frac{12400}{\\lambda(\\text{Å})} = \\frac{12400}{3100} = 4.00\\,\\text{eV}\\)."}, {"id": "c5", "cat": "Constants", "title": "Photon Energy (5000 Å)", "q": "Find the energy (in eV) of a photon of wavelength \\(\\lambda = 5000\\,\\text{Å}\\).", "ans": 2.48, "tol": 0.07, "unit": "eV", "trick": "Use \\(E = \\frac{12400}{\\lambda(\\text{Å})} = \\frac{12400}{5000} = 2.48\\,\\text{eV}\\)."}, {"id": "c6", "cat": "Constants", "title": "Photon Energy (248 nm)", "q": "Find the energy (in eV) of a photon of wavelength \\(\\lambda = 248\\,\\text{nm}\\).", "ans": 5.0, "tol": 0.15, "unit": "eV", "trick": "Use \\(E = \\frac{1240}{\\lambda(\\text{nm})} = \\frac{1240}{248} = 5.00\\,\\text{eV}\\)."}, {"id": "c7", "cat": "Constants", "title": "Photon Energy (400 nm)", "q": "Find the energy (in eV) of a photon of wavelength \\(\\lambda = 400\\,\\text{nm}\\).", "ans": 3.1, "tol": 0.09, "unit": "eV", "trick": "Use \\(E = \\frac{1240}{\\lambda(\\text{nm})} = \\frac{1240}{400} = 3.10\\,\\text{eV}\\)."}, {"id": "c8", "cat": "Constants", "title": "Photon Energy (620 nm)", "q": "Find the energy (in eV) of a photon of wavelength \\(\\lambda = 620\\,\\text{nm}\\).", "ans": 2.0, "tol": 0.06, "unit": "eV", "trick": "Use \\(E = \\frac{1240}{\\lambda(\\text{nm})} = \\frac{1240}{620} = 2.00\\,\\text{eV}\\)."}, {"id": "c9", "cat": "Constants", "title": "de Broglie Electron (100 V)", "q": "Estimate the de Broglie wavelength (in \\(\\text{\\AA}\\)) of an electron accelerated through \\(V = 100\\,\\text{V}\\).", "ans": 1.23, "tol": 0.04, "unit": "Å", "trick": "Use \\(\\lambda = \\frac{12.27}{\\sqrt{V}} = \\frac{12.27}{10} \\approx 1.23\\,\\text{\\AA}\\)."}, {"id": "c10", "cat": "Constants", "title": "de Broglie Electron (144 V)", "q": "Estimate the de Broglie wavelength (in \\(\\text{\\AA}\\)) of an electron accelerated through \\(V = 144\\,\\text{V}\\).", "ans": 1.02, "tol": 0.04, "unit": "Å", "trick": "Use \\(\\lambda = \\frac{12.27}{\\sqrt{V}} = \\frac{12.27}{12} \\approx 1.02\\,\\text{\\AA}\\)."}, {"id": "c11", "cat": "Constants", "title": "de Broglie Electron (25 V)", "q": "Estimate the de Broglie wavelength (in \\(\\text{\\AA}\\)) of an electron accelerated through \\(V = 25\\,\\text{V}\\).", "ans": 2.45, "tol": 0.07, "unit": "Å", "trick": "Use \\(\\lambda = \\frac{12.27}{\\sqrt{V}} = \\frac{12.27}{5} \\approx 2.45\\,\\text{\\AA}\\)."}, {"id": "c12", "cat": "Constants", "title": "de Broglie Electron (49 V)", "q": "Estimate the de Broglie wavelength (in \\(\\text{\\AA}\\)) of an electron accelerated through \\(V = 49\\,\\text{V}\\).", "ans": 1.75, "tol": 0.05, "unit": "Å", "trick": "Use \\(\\lambda = \\frac{12.27}{\\sqrt{V}} = \\frac{12.27}{7} \\approx 1.75\\,\\text{\\AA}\\)."}, {"id": "c13", "cat": "Constants", "title": "de Broglie Electron (400 V)", "q": "Estimate the de Broglie wavelength (in \\(\\text{\\AA}\\)) of an electron accelerated through \\(V = 400\\,\\text{V}\\).", "ans": 0.61, "tol": 0.04, "unit": "Å", "trick": "Use \\(\\lambda = \\frac{12.27}{\\sqrt{V}} = \\frac{12.27}{20} \\approx 0.61\\,\\text{\\AA}\\)."}, {"id": "c14", "cat": "Constants", "title": "de Broglie Electron (64 V)", "q": "Estimate the de Broglie wavelength (in \\(\\text{\\AA}\\)) of an electron accelerated through \\(V = 64\\,\\text{V}\\).", "ans": 1.53, "tol": 0.05, "unit": "Å", "trick": "Use \\(\\lambda = \\frac{12.27}{\\sqrt{V}} = \\frac{12.27}{8} \\approx 1.53\\,\\text{\\AA}\\)."}, {"id": "c15", "cat": "Constants", "title": "Thermal Energy nRT (300 K)", "q": "Estimate \\(nRT\\) for \\(n = 1\\,\\text{mol}\\) at \\(T = 300\\,\\text{K}\\) (in J) using \\(R \\approx \\frac{25}{3}\\).", "ans": 2500.0, "tol": 50.0, "unit": "J", "trick": "Use \\(R \\approx \\frac{25}{3}\\): \\(1 \\times \\frac{25}{3} \\times 300 = 2500\\,\\text{J}\\)."}, {"id": "c16", "cat": "Constants", "title": "Thermal Energy nRT (600 K)", "q": "Estimate \\(nRT\\) for \\(n = 1\\,\\text{mol}\\) at \\(T = 600\\,\\text{K}\\) (in J) using \\(R \\approx \\frac{25}{3}\\).", "ans": 5000.0, "tol": 100.0, "unit": "J", "trick": "Use \\(R \\approx \\frac{25}{3}\\): \\(1 \\times \\frac{25}{3} \\times 600 = 5000\\,\\text{J}\\)."}, {"id": "c17", "cat": "Constants", "title": "Thermal Energy nRT (300 K)", "q": "Estimate \\(nRT\\) for \\(n = 2\\,\\text{mol}\\) at \\(T = 300\\,\\text{K}\\) (in J) using \\(R \\approx \\frac{25}{3}\\).", "ans": 5000.0, "tol": 100.0, "unit": "J", "trick": "Use \\(R \\approx \\frac{25}{3}\\): \\(2 \\times \\frac{25}{3} \\times 300 = 5000\\,\\text{J}\\)."}, {"id": "c18", "cat": "Constants", "title": "Thermal Energy nRT (450 K)", "q": "Estimate \\(nRT\\) for \\(n = 1\\,\\text{mol}\\) at \\(T = 450\\,\\text{K}\\) (in J) using \\(R \\approx \\frac{25}{3}\\).", "ans": 3750.0, "tol": 75.0, "unit": "J", "trick": "Use \\(R \\approx \\frac{25}{3}\\): \\(1 \\times \\frac{25}{3} \\times 450 = 3750\\,\\text{J}\\)."}, {"id": "c19", "cat": "Constants", "title": "Ideal Gas Volume (0.0821 Hack)", "q": "Estimate \\(V = \\frac{nRT}{P}\\) for \\(n=2,\\, T=300\\,\\text{K},\\, P=1\\,\\text{atm}\\) (in L) using \\(R \\approx \\frac{1}{12}\\).", "ans": 49.3, "tol": 1.5, "unit": "L", "trick": "Use \\(R \\approx \\frac{1}{12}\\): \\(V \\approx \\frac{2 \\times 300}{12 \\times 1} = 50.0\\,\\text{L}\\) (exact: \\(49.3\\,\\text{L}\\))."}, {"id": "c20", "cat": "Constants", "title": "Ideal Gas Volume (0.0821 Hack)", "q": "Estimate \\(V = \\frac{nRT}{P}\\) for \\(n=3,\\, T=400\\,\\text{K},\\, P=2\\,\\text{atm}\\) (in L) using \\(R \\approx \\frac{1}{12}\\).", "ans": 49.3, "tol": 1.5, "unit": "L", "trick": "Use \\(R \\approx \\frac{1}{12}\\): \\(V \\approx \\frac{3 \\times 400}{12 \\times 2} = 50.0\\,\\text{L}\\) (exact: \\(49.3\\,\\text{L}\\))."}, {"id": "c21", "cat": "Constants", "title": "Ideal Gas Volume (0.0821 Hack)", "q": "Estimate \\(V = \\frac{nRT}{P}\\) for \\(n=1,\\, T=600\\,\\text{K},\\, P=2\\,\\text{atm}\\) (in L) using \\(R \\approx \\frac{1}{12}\\).", "ans": 24.6, "tol": 0.8, "unit": "L", "trick": "Use \\(R \\approx \\frac{1}{12}\\): \\(V \\approx \\frac{1 \\times 600}{12 \\times 2} = 25.0\\,\\text{L}\\) (exact: \\(24.6\\,\\text{L}\\))."}, {"id": "c22", "cat": "Constants", "title": "Pendulum Period (L = 1 m)", "q": "Find time period \\(T = 2\\pi\\sqrt{\\frac{L}{g}}\\) for \\(L = 1\\,\\text{m}\\) (in s) using \\(\\pi^2 \\approx g\\).", "ans": 2.0, "tol": 0.08, "unit": "s", "trick": "Since \\(\\pi^2 \\approx 9.87 \\approx g\\), \\(\\frac{\\pi}{\\sqrt{g}} \\approx 1 \\Rightarrow T = 2\\sqrt{1} = 2\\,\\text{s}\\)."}, {"id": "c23", "cat": "Constants", "title": "Pendulum Period (L = 4 m)", "q": "Find time period \\(T = 2\\pi\\sqrt{\\frac{L}{g}}\\) for \\(L = 4\\,\\text{m}\\) (in s) using \\(\\pi^2 \\approx g\\).", "ans": 4.0, "tol": 0.08, "unit": "s", "trick": "Since \\(\\pi^2 \\approx 9.87 \\approx g\\), \\(\\frac{\\pi}{\\sqrt{g}} \\approx 1 \\Rightarrow T = 2\\sqrt{4} = 4\\,\\text{s}\\)."}, {"id": "c24", "cat": "Constants", "title": "Pendulum Period (L = 9 m)", "q": "Find time period \\(T = 2\\pi\\sqrt{\\frac{L}{g}}\\) for \\(L = 9\\,\\text{m}\\) (in s) using \\(\\pi^2 \\approx g\\).", "ans": 6.0, "tol": 0.08, "unit": "s", "trick": "Since \\(\\pi^2 \\approx 9.87 \\approx g\\), \\(\\frac{\\pi}{\\sqrt{g}} \\approx 1 \\Rightarrow T = 2\\sqrt{9} = 6\\,\\text{s}\\)."}, {"id": "c25", "cat": "Constants", "title": "Nuclear Mass Defect Energy", "q": "Find energy released for mass defect \\(\\Delta m = 0.02\\,\\text{amu}\\) (in MeV).", "ans": 18.63, "tol": 0.25, "unit": "MeV", "trick": "Use \\(1\\,\\text{amu} = 931.5\\,\\text{MeV} \\Rightarrow 0.02 \\times 931.5 = 18.63\\,\\text{MeV}\\)."}, {"id": "c26", "cat": "Roots & Binomial", "title": "Square Root Anchor (√54)", "q": "Approximate \\(\\sqrt{54}\\) to 2 decimal places without a calculator.", "ans": 7.35, "tol": 0.06, "unit": "", "trick": "Anchor at \\(7^2 = 49\\): \\(\\sqrt{49 + 5} \\approx 7 + \\frac{5}{2 \\times 7} = 7.36\\) (exact: \\(7.348\\))."}, {"id": "c27", "cat": "Roots & Binomial", "title": "Square Root Anchor (√78)", "q": "Approximate \\(\\sqrt{78}\\) to 2 decimal places without a calculator.", "ans": 8.83, "tol": 0.06, "unit": "", "trick": "Anchor at \\(9^2 = 81\\): \\(\\sqrt{81 - 3} \\approx 9 - \\frac{3}{2 \\times 9} = 8.83\\) (exact: \\(8.832\\))."}, {"id": "c28", "cat": "Roots & Binomial", "title": "Square Root Anchor (√38)", "q": "Approximate \\(\\sqrt{38}\\) to 2 decimal places without a calculator.", "ans": 6.16, "tol": 0.06, "unit": "", "trick": "Anchor at \\(6^2 = 36\\): \\(\\sqrt{36 + 2} \\approx 6 + \\frac{2}{2 \\times 6} = 6.17\\) (exact: \\(6.164\\))."}, {"id": "c29", "cat": "Roots & Binomial", "title": "Square Root Anchor (√105)", "q": "Approximate \\(\\sqrt{105}\\) to 2 decimal places without a calculator.", "ans": 10.25, "tol": 0.06, "unit": "", "trick": "Anchor at \\(10^2 = 100\\): \\(\\sqrt{100 + 5} \\approx 10 + \\frac{5}{2 \\times 10} = 10.25\\) (exact: \\(10.247\\))."}, {"id": "c30", "cat": "Roots & Binomial", "title": "Square Root Anchor (√150)", "q": "Approximate \\(\\sqrt{150}\\) to 2 decimal places without a calculator.", "ans": 12.25, "tol": 0.06, "unit": "", "trick": "Anchor at \\(12^2 = 144\\): \\(\\sqrt{144 + 6} \\approx 12 + \\frac{6}{2 \\times 12} = 12.25\\) (exact: \\(12.247\\))."}, {"id": "c31", "cat": "Roots & Binomial", "title": "Square Root Anchor (√29)", "q": "Approximate \\(\\sqrt{29}\\) to 2 decimal places without a calculator.", "ans": 5.39, "tol": 0.06, "unit": "", "trick": "Anchor at \\(5^2 = 25\\): \\(\\sqrt{25 + 4} \\approx 5 + \\frac{4}{2 \\times 5} = 5.40\\) (exact: \\(5.385\\))."}, {"id": "c32", "cat": "Roots & Binomial", "title": "Square Root Anchor (√67)", "q": "Approximate \\(\\sqrt{67}\\) to 2 decimal places without a calculator.", "ans": 8.19, "tol": 0.06, "unit": "", "trick": "Anchor at \\(8^2 = 64\\): \\(\\sqrt{64 + 3} \\approx 8 + \\frac{3}{2 \\times 8} = 8.19\\) (exact: \\(8.185\\))."}, {"id": "c33", "cat": "Roots & Binomial", "title": "Square Root Anchor (√125)", "q": "Approximate \\(\\sqrt{125}\\) to 2 decimal places without a calculator.", "ans": 11.18, "tol": 0.06, "unit": "", "trick": "Anchor at \\(11^2 = 121\\): \\(\\sqrt{121 + 4} \\approx 11 + \\frac{4}{2 \\times 11} = 11.18\\) (exact: \\(11.180\\))."}, {"id": "c34", "cat": "Roots & Binomial", "title": "Cube Root Anchor (∛30)", "q": "Approximate \\(\\sqrt[3]{30}\\) to 2 decimal places.", "ans": 3.11, "tol": 0.05, "unit": "", "trick": "Anchor at \\(3^3 = 27\\): \\(3 + \\frac{3}{3 \\times 3^2} = 3.11\\) (exact: \\(3.107\\))."}, {"id": "c35", "cat": "Roots & Binomial", "title": "Cube Root Anchor (∛68)", "q": "Approximate \\(\\sqrt[3]{68}\\) to 2 decimal places.", "ans": 4.08, "tol": 0.05, "unit": "", "trick": "Anchor at \\(4^3 = 64\\): \\(4 + \\frac{4}{3 \\times 4^2} = 4.08\\) (exact: \\(4.082\\))."}, {"id": "c36", "cat": "Roots & Binomial", "title": "Cube Root Anchor (∛130)", "q": "Approximate \\(\\sqrt[3]{130}\\) to 2 decimal places.", "ans": 5.07, "tol": 0.05, "unit": "", "trick": "Anchor at \\(5^3 = 125\\): \\(5 + \\frac{5}{3 \\times 5^2} = 5.07\\) (exact: \\(5.066\\))."}, {"id": "c37", "cat": "Roots & Binomial", "title": "Cube Root Anchor (∛25)", "q": "Approximate \\(\\sqrt[3]{25}\\) to 2 decimal places.", "ans": 2.92, "tol": 0.05, "unit": "", "trick": "Anchor at \\(3^3 = 27\\): \\(3 - \\frac{2}{3 \\times 3^2} = 2.93\\) (exact: \\(2.924\\))."}, {"id": "c38", "cat": "Roots & Binomial", "title": "Cube Root Anchor (∛61)", "q": "Approximate \\(\\sqrt[3]{61}\\) to 2 decimal places.", "ans": 3.94, "tol": 0.05, "unit": "", "trick": "Anchor at \\(4^3 = 64\\): \\(4 - \\frac{3}{3 \\times 4^2} = 3.94\\) (exact: \\(3.936\\))."}, {"id": "c39", "cat": "Roots & Binomial", "title": "Small-x Binomial (1.02^6)", "q": "Estimate \\((1.02)^{6}\\) using \\((1 \\pm x)^n \\approx 1 \\pm nx\\).", "ans": 1.12, "tol": 0.02, "unit": "", "trick": "\\((1 + 0.02)^{6} \\approx 1 + 6(0.02) = 1.120\\) (exact: \\(1.126\\))."}, {"id": "c40", "cat": "Roots & Binomial", "title": "Small-x Binomial (1.015^4)", "q": "Estimate \\((1.015)^{4}\\) using \\((1 \\pm x)^n \\approx 1 \\pm nx\\).", "ans": 1.06, "tol": 0.02, "unit": "", "trick": "\\((1 + 0.015)^{4} \\approx 1 + 4(0.015) = 1.060\\) (exact: \\(1.061\\))."}, {"id": "c41", "cat": "Roots & Binomial", "title": "Small-x Binomial (0.98^5)", "q": "Estimate \\((0.98)^{5}\\) using \\((1 \\pm x)^n \\approx 1 \\pm nx\\).", "ans": 0.9, "tol": 0.02, "unit": "", "trick": "\\((1 - 0.02)^{5} \\approx 1 - 5(0.02) = 0.900\\) (exact: \\(0.904\\))."}, {"id": "c42", "cat": "Roots & Binomial", "title": "Small-x Binomial (1.03^3)", "q": "Estimate \\((1.03)^{3}\\) using \\((1 \\pm x)^n \\approx 1 \\pm nx\\).", "ans": 1.09, "tol": 0.02, "unit": "", "trick": "\\((1 + 0.03)^{3} \\approx 1 + 3(0.03) = 1.090\\) (exact: \\(1.093\\))."}, {"id": "c43", "cat": "Roots & Binomial", "title": "Small-x Binomial (0.99^8)", "q": "Estimate \\((0.99)^{8}\\) using \\((1 \\pm x)^n \\approx 1 \\pm nx\\).", "ans": 0.92, "tol": 0.02, "unit": "", "trick": "\\((1 - 0.01)^{8} \\approx 1 - 8(0.01) = 0.920\\) (exact: \\(0.923\\))."}, {"id": "c44", "cat": "Roots & Binomial", "title": "Small-x Binomial (1.005^10)", "q": "Estimate \\((1.005)^{10}\\) using \\((1 \\pm x)^n \\approx 1 \\pm nx\\).", "ans": 1.05, "tol": 0.02, "unit": "", "trick": "\\((1 + 0.005)^{10} \\approx 1 + 10(0.005) = 1.050\\) (exact: \\(1.051\\))."}, {"id": "c45", "cat": "Roots & Binomial", "title": "Reciprocal Shift (100/1.04)", "q": "Estimate \\(\\frac{100}{1.04}\\) using \\(\\frac{1}{1 \\pm x} \\approx 1 \\mp x\\).", "ans": 96.15, "tol": 1.15, "unit": "", "trick": "\\(\\frac{100}{1 + 0.04} \\approx 100(1 - 0.04) = 96.0\\) (exact: \\(96.15\\))."}, {"id": "c46", "cat": "Roots & Binomial", "title": "Reciprocal Shift (200/1.02)", "q": "Estimate \\(\\frac{200}{1.02}\\) using \\(\\frac{1}{1 \\pm x} \\approx 1 \\mp x\\).", "ans": 196.08, "tol": 2.35, "unit": "", "trick": "\\(\\frac{200}{1 + 0.02} \\approx 200(1 - 0.02) = 196.0\\) (exact: \\(196.08\\))."}, {"id": "c47", "cat": "Roots & Binomial", "title": "Reciprocal Shift (50/0.98)", "q": "Estimate \\(\\frac{50}{0.98}\\) using \\(\\frac{1}{1 \\pm x} \\approx 1 \\mp x\\).", "ans": 51.02, "tol": 0.61, "unit": "", "trick": "\\(\\frac{50}{1 - 0.02} \\approx 50(1 + 0.02) = 51.0\\) (exact: \\(51.02\\))."}, {"id": "c48", "cat": "Roots & Binomial", "title": "Reciprocal Shift (80/1.05)", "q": "Estimate \\(\\frac{80}{1.05}\\) using \\(\\frac{1}{1 \\pm x} \\approx 1 \\mp x\\).", "ans": 76.19, "tol": 0.91, "unit": "", "trick": "\\(\\frac{80}{1 + 0.05} \\approx 80(1 - 0.05) = 76.0\\) (exact: \\(76.19\\))."}, {"id": "c49", "cat": "Roots & Binomial", "title": "Gravity at Small Altitude", "q": "If \\(h = 0.015 R\\), estimate \\(g_h / g = (1 + h/R)^{-2}\\) to 2 decimal places.", "ans": 0.97, "tol": 0.01, "unit": "", "trick": "Use binomial approximation: \\((1 + 0.015)^{-2} \\approx 1 - 2(0.015) = 0.97\\)."}, {"id": "c50", "cat": "Roots & Binomial", "title": "Percentage Error Propagation", "q": "If \\(Z = A^2 B / C^3\\) with errors \\(A:1\\%,\\, B:2\\%,\\, C:1\\%\\), find max \\(\\%\\) error in \\(Z\\).", "ans": 7, "tol": 0.1, "unit": "%", "trick": "Add weighted percentage errors: \\(2(1\\%) + 1(2\\%) + 3(1\\%) = 7\\%\\)."}, {"id": "c51", "cat": "Logs & pH", "title": "Instant pH (2×10⁻5 M)", "q": "Find the pH of a solution with \\([\\text{H}^+] = 2 \\times 10^{-5}\\,\\text{M}\\).", "ans": 4.7, "tol": 0.04, "unit": "", "trick": "Use \\(\\text{pH} = b - \\log a = 5 - \\log 2 = 5 - 0.301 = 4.70\\)."}, {"id": "c52", "cat": "Logs & pH", "title": "Instant pH (3×10⁻4 M)", "q": "Find the pH of a solution with \\([\\text{H}^+] = 3 \\times 10^{-4}\\,\\text{M}\\).", "ans": 3.52, "tol": 0.04, "unit": "", "trick": "Use \\(\\text{pH} = b - \\log a = 4 - \\log 3 = 4 - 0.477 = 3.52\\)."}, {"id": "c53", "cat": "Logs & pH", "title": "Instant pH (5×10⁻3 M)", "q": "Find the pH of a solution with \\([\\text{H}^+] = 5 \\times 10^{-3}\\,\\text{M}\\).", "ans": 2.3, "tol": 0.04, "unit": "", "trick": "Use \\(\\text{pH} = b - \\log a = 3 - \\log 5 = 3 - 0.699 = 2.30\\)."}, {"id": "c54", "cat": "Logs & pH", "title": "Instant pH (7×10⁻6 M)", "q": "Find the pH of a solution with \\([\\text{H}^+] = 7 \\times 10^{-6}\\,\\text{M}\\).", "ans": 5.16, "tol": 0.04, "unit": "", "trick": "Use \\(\\text{pH} = b - \\log a = 6 - \\log 7 = 6 - 0.845 = 5.16\\)."}, {"id": "c55", "cat": "Logs & pH", "title": "Instant pH (4×10⁻5 M)", "q": "Find the pH of a solution with \\([\\text{H}^+] = 4 \\times 10^{-5}\\,\\text{M}\\).", "ans": 4.4, "tol": 0.04, "unit": "", "trick": "Use \\(\\text{pH} = b - \\log a = 5 - \\log 4 = 5 - 0.602 = 4.40\\)."}, {"id": "c56", "cat": "Logs & pH", "title": "Instant pH (6×10⁻4 M)", "q": "Find the pH of a solution with \\([\\text{H}^+] = 6 \\times 10^{-4}\\,\\text{M}\\).", "ans": 3.22, "tol": 0.04, "unit": "", "trick": "Use \\(\\text{pH} = b - \\log a = 4 - \\log 6 = 4 - 0.778 = 3.22\\)."}, {"id": "c57", "cat": "Logs & pH", "title": "Instant pH (2×10⁻3 M)", "q": "Find the pH of a solution with \\([\\text{H}^+] = 2 \\times 10^{-3}\\,\\text{M}\\).", "ans": 2.7, "tol": 0.04, "unit": "", "trick": "Use \\(\\text{pH} = b - \\log a = 3 - \\log 2 = 3 - 0.301 = 2.70\\)."}, {"id": "c58", "cat": "Logs & pH", "title": "Instant pH (5×10⁻6 M)", "q": "Find the pH of a solution with \\([\\text{H}^+] = 5 \\times 10^{-6}\\,\\text{M}\\).", "ans": 5.3, "tol": 0.04, "unit": "", "trick": "Use \\(\\text{pH} = b - \\log a = 6 - \\log 5 = 6 - 0.699 = 5.30\\)."}, {"id": "c59", "cat": "Logs & pH", "title": "Basic Solution pH (OH⁻ = 2×10⁻4)", "q": "Find the pH of a base with \\([\\text{OH}^-] = 2 \\times 10^{-4}\\,\\text{M}\\) at \\(298\\,\\text{K}\\).", "ans": 10.3, "tol": 0.05, "unit": "", "trick": "\\(\\text{pOH} = 4 - 0.301 = 3.70 \\Rightarrow \\text{pH} = 14 - 3.70 = 10.30\\)."}, {"id": "c60", "cat": "Logs & pH", "title": "Basic Solution pH (OH⁻ = 5×10⁻3)", "q": "Find the pH of a base with \\([\\text{OH}^-] = 5 \\times 10^{-3}\\,\\text{M}\\) at \\(298\\,\\text{K}\\).", "ans": 11.7, "tol": 0.05, "unit": "", "trick": "\\(\\text{pOH} = 3 - 0.699 = 2.30 \\Rightarrow \\text{pH} = 14 - 2.30 = 11.70\\)."}, {"id": "c61", "cat": "Logs & pH", "title": "Basic Solution pH (OH⁻ = 3×10⁻5)", "q": "Find the pH of a base with \\([\\text{OH}^-] = 3 \\times 10^{-5}\\,\\text{M}\\) at \\(298\\,\\text{K}\\).", "ans": 9.48, "tol": 0.05, "unit": "", "trick": "\\(\\text{pOH} = 5 - 0.477 = 4.52 \\Rightarrow \\text{pH} = 14 - 4.52 = 9.48\\)."}, {"id": "c62", "cat": "Logs & pH", "title": "First-Order 90% Time", "q": "A first-order reaction has \\(t_{50\\%} = 15\\,\\text{min}\\). Estimate \\(t_{90\\%}\\,\\text{(in min)}\\).", "ans": 49.8, "tol": 1.0, "unit": "min", "trick": "Use \\(t_{90\\%} \\approx 3.32\\,t_{50\\%} = 3.32 \\times 15 = 49.8\\,\\text{min}\\)."}, {"id": "c63", "cat": "Logs & pH", "title": "First-Order 90% Time", "q": "A first-order reaction has \\(t_{50\\%} = 20\\,\\text{min}\\). Estimate \\(t_{90\\%}\\,\\text{(in min)}\\).", "ans": 66.4, "tol": 1.3, "unit": "min", "trick": "Use \\(t_{90\\%} \\approx 3.32\\,t_{50\\%} = 3.32 \\times 20 = 66.4\\,\\text{min}\\)."}, {"id": "c64", "cat": "Logs & pH", "title": "First-Order 90% Time", "q": "A first-order reaction has \\(t_{50\\%} = 30\\,\\text{min}\\). Estimate \\(t_{90\\%}\\,\\text{(in min)}\\).", "ans": 99.6, "tol": 2.0, "unit": "min", "trick": "Use \\(t_{90\\%} \\approx 3.32\\,t_{50\\%} = 3.32 \\times 30 = 99.6\\,\\text{min}\\)."}, {"id": "c65", "cat": "Logs & pH", "title": "First-Order 99% Time", "q": "A first-order reaction has \\(t_{50\\%} = 10\\,\\text{min}\\). Estimate \\(t_{99\\%}\\,\\text{(in min)}\\).", "ans": 66.4, "tol": 1.3, "unit": "min", "trick": "Use \\(t_{99\\%} \\approx 6.64\\,t_{50\\%} = 6.64 \\times 10 = 66.4\\,\\text{min}\\)."}, {"id": "c66", "cat": "Logs & pH", "title": "First-Order 99% Time", "q": "A first-order reaction has \\(t_{50\\%} = 15\\,\\text{min}\\). Estimate \\(t_{99\\%}\\,\\text{(in min)}\\).", "ans": 99.6, "tol": 2.0, "unit": "min", "trick": "Use \\(t_{99\\%} \\approx 6.64\\,t_{50\\%} = 6.64 \\times 15 = 99.6\\,\\text{min}\\)."}, {"id": "c67", "cat": "Logs & pH", "title": "First-Order 99.9% Time", "q": "A first-order reaction has \\(t_{50\\%} = 6.93\\,\\text{min}\\). Estimate \\(t_{99.9\\%}\\,\\text{(in min)}\\).", "ans": 69.3, "tol": 1.4, "unit": "min", "trick": "Use \\(t_{99.9\\%} \\approx 10.0\\,t_{50\\%} = 10.0 \\times 6.93 = 69.3\\,\\text{min}\\)."}, {"id": "c68", "cat": "Logs & pH", "title": "First-Order 99.9% Time", "q": "A first-order reaction has \\(t_{50\\%} = 12.5\\,\\text{min}\\). Estimate \\(t_{99.9\\%}\\,\\text{(in min)}\\).", "ans": 125.0, "tol": 2.5, "unit": "min", "trick": "Use \\(t_{99.9\\%} \\approx 10.0\\,t_{50\\%} = 10.0 \\times 12.5 = 125.0\\,\\text{min}\\)."}, {"id": "c69", "cat": "Logs & pH", "title": "First-Order 87.5% Time", "q": "A first-order reaction has \\(t_{50\\%} = 14\\,\\text{min}\\). Estimate \\(t_{87.5\\%}\\,\\text{(in min)}\\).", "ans": 42.0, "tol": 0.8, "unit": "min", "trick": "Use \\(t_{87.5\\%} \\approx 3.0\\,t_{50\\%} = 3.0 \\times 14 = 42.0\\,\\text{min}\\)."}, {"id": "c70", "cat": "Logs & pH", "title": "First-Order 75% Time", "q": "A first-order reaction has \\(t_{50\\%} = 23\\,\\text{min}\\). Estimate \\(t_{75\\%}\\,\\text{(in min)}\\).", "ans": 46.0, "tol": 0.9, "unit": "min", "trick": "Use \\(t_{75\\%} \\approx 2.0\\,t_{50\\%} = 2.0 \\times 23 = 46.0\\,\\text{min}\\)."}, {"id": "c71", "cat": "Logs & pH", "title": "Nernst Drop (n=2, Q=100)", "q": "Calculate \\(\\frac{0.0591}{2}\\log(100)\\) at \\(298\\,\\text{K}\\) (in V).", "ans": 0.059, "tol": 0.005, "unit": "V", "trick": "\\(\\log(100) = 2\\), so \\(\\frac{0.0591 \\times 2}{2} = 0.059\\,\\text{V}\\)."}, {"id": "c72", "cat": "Logs & pH", "title": "Nernst Drop (n=2, Q=10000)", "q": "Calculate \\(\\frac{0.0591}{2}\\log(10000)\\) at \\(298\\,\\text{K}\\) (in V).", "ans": 0.118, "tol": 0.005, "unit": "V", "trick": "\\(\\log(10000) = 4\\), so \\(\\frac{0.0591 \\times 4}{2} = 0.118\\,\\text{V}\\)."}, {"id": "c73", "cat": "Logs & pH", "title": "Nernst Drop (n=3, Q=1000)", "q": "Calculate \\(\\frac{0.0591}{3}\\log(1000)\\) at \\(298\\,\\text{K}\\) (in V).", "ans": 0.059, "tol": 0.005, "unit": "V", "trick": "\\(\\log(1000) = 3\\), so \\(\\frac{0.0591 \\times 3}{3} = 0.059\\,\\text{V}\\)."}, {"id": "c74", "cat": "Logs & pH", "title": "Nernst Drop (n=1, Q=100)", "q": "Calculate \\(\\frac{0.0591}{1}\\log(100)\\) at \\(298\\,\\text{K}\\) (in V).", "ans": 0.118, "tol": 0.005, "unit": "V", "trick": "\\(\\log(100) = 2\\), so \\(\\frac{0.0591 \\times 2}{1} = 0.118\\,\\text{V}\\)."}, {"id": "c75", "cat": "Logs & pH", "title": "Natural Log Anchor (ln 8)", "q": "Evaluate \\(\\ln 8\\) using \\(\\ln 2 = 0.693\\).", "ans": 2.08, "tol": 0.03, "unit": "", "trick": "\\(\\ln 8 = 3\\ln 2 = 3 \\times 0.693 = 2.079 \\approx 2.08\\)."}, {"id": "c76", "cat": "NTA Rounding", "title": "3-4-5 Triangle (sin 37°)", "q": "Compute \\(25\\sin 37^\\circ\\) cleanly using the 3-4-5 right triangle.", "ans": 15.0, "tol": 0.2, "unit": "", "trick": "Recall \\(\\sin 37^\\circ = \\frac{3}{5}\\): \\(25 \\times \\frac{3}{5} = 15.0\\)."}, {"id": "c77", "cat": "NTA Rounding", "title": "3-4-5 Triangle (cos 37°)", "q": "Compute \\(35\\cos 37^\\circ\\) cleanly using the 3-4-5 right triangle.", "ans": 28.0, "tol": 0.2, "unit": "", "trick": "Recall \\(\\cos 37^\\circ = \\frac{4}{5}\\): \\(35 \\times \\frac{4}{5} = 28.0\\)."}, {"id": "c78", "cat": "NTA Rounding", "title": "3-4-5 Triangle (sin 53°)", "q": "Compute \\(50\\sin 53^\\circ\\) cleanly using the 3-4-5 right triangle.", "ans": 40.0, "tol": 0.2, "unit": "", "trick": "Recall \\(\\sin 53^\\circ = \\frac{4}{5}\\): \\(50 \\times \\frac{4}{5} = 40.0\\)."}, {"id": "c79", "cat": "NTA Rounding", "title": "3-4-5 Triangle (cos 53°)", "q": "Compute \\(45\\cos 53^\\circ\\) cleanly using the 3-4-5 right triangle.", "ans": 27.0, "tol": 0.2, "unit": "", "trick": "Recall \\(\\cos 53^\\circ = \\frac{3}{5}\\): \\(45 \\times \\frac{3}{5} = 27.0\\)."}, {"id": "c80", "cat": "NTA Rounding", "title": "3-4-5 Triangle (tan 37°)", "q": "Compute \\(40\\tan 37^\\circ\\) cleanly using the 3-4-5 right triangle.", "ans": 30.0, "tol": 0.2, "unit": "", "trick": "Recall \\(\\tan 37^\\circ = \\frac{3}{4}\\): \\(40 \\times \\frac{3}{4} = 30.0\\)."}, {"id": "c81", "cat": "NTA Rounding", "title": "3-4-5 Triangle (tan 53°)", "q": "Compute \\(30\\tan 53^\\circ\\) cleanly using the 3-4-5 right triangle.", "ans": 40.0, "tol": 0.2, "unit": "", "trick": "Recall \\(\\tan 53^\\circ = \\frac{4}{3}\\): \\(30 \\times \\frac{4}{3} = 40.0\\)."}, {"id": "c82", "cat": "NTA Rounding", "title": "RC Circuit (1 - e^{-1})", "q": "Evaluate \\(20(1 - e^{-1})\\) to 1 decimal place.", "ans": 12.6, "tol": 0.25, "unit": "", "trick": "Recall \\(1 - e^{-1} \\approx 0.632\\): \\(20 \\times 0.632 = 12.64\\)."}, {"id": "c83", "cat": "NTA Rounding", "title": "RC Circuit (1 - e^{-1})", "q": "Evaluate \\(50(1 - e^{-1})\\) to 1 decimal place.", "ans": 31.6, "tol": 0.25, "unit": "", "trick": "Recall \\(1 - e^{-1} \\approx 0.632\\): \\(50 \\times 0.632 = 31.60\\)."}, {"id": "c84", "cat": "NTA Rounding", "title": "RC Circuit (1 - e^{-1})", "q": "Evaluate \\(100(1 - e^{-1})\\) to 1 decimal place.", "ans": 63.2, "tol": 0.25, "unit": "", "trick": "Recall \\(1 - e^{-1} \\approx 0.632\\): \\(100 \\times 0.632 = 63.20\\)."}, {"id": "c85", "cat": "NTA Rounding", "title": "RC Circuit (e^{-1})", "q": "Evaluate \\(30(e^{-1})\\) to 1 decimal place.", "ans": 11.0, "tol": 0.25, "unit": "", "trick": "Recall \\(e^{-1} \\approx 0.368\\): \\(30 \\times 0.368 = 11.04\\)."}, {"id": "c86", "cat": "NTA Rounding", "title": "RC Circuit (e^{-1})", "q": "Evaluate \\(50(e^{-1})\\) to 1 decimal place.", "ans": 18.4, "tol": 0.25, "unit": "", "trick": "Recall \\(e^{-1} \\approx 0.368\\): \\(50 \\times 0.368 = 18.40\\)."}, {"id": "c87", "cat": "NTA Rounding", "title": "RC Circuit (e^{-1})", "q": "Evaluate \\(100(e^{-1})\\) to 1 decimal place.", "ans": 36.8, "tol": 0.25, "unit": "", "trick": "Recall \\(e^{-1} \\approx 0.368\\): \\(100 \\times 0.368 = 36.80\\)."}, {"id": "c88", "cat": "NTA Rounding", "title": "Fraction Anchor (140/7)", "q": "Estimate \\(\\frac{140}{7}\\) to 2 decimal places using \\(\\frac{1}{7}\\).", "ans": 20.0, "tol": 0.3, "unit": "", "trick": "Use \\(1/7 ≈ 0.143\\): \\(140 \\times \\frac{1}{7} = 20.00\\)."}, {"id": "c89", "cat": "NTA Rounding", "title": "Fraction Anchor (200/7)", "q": "Estimate \\(\\frac{200}{7}\\) to 2 decimal places using \\(\\frac{1}{7}\\).", "ans": 28.57, "tol": 0.43, "unit": "", "trick": "Use \\(1/7 ≈ 0.143\\): \\(200 \\times \\frac{1}{7} = 28.57\\)."}, {"id": "c90", "cat": "NTA Rounding", "title": "Fraction Anchor (100/7)", "q": "Estimate \\(\\frac{100}{7}\\) to 2 decimal places using \\(\\frac{1}{7}\\).", "ans": 14.29, "tol": 0.21, "unit": "", "trick": "Use \\(1/7 ≈ 0.143\\): \\(100 \\times \\frac{1}{7} = 14.29\\)."}, {"id": "c91", "cat": "NTA Rounding", "title": "Fraction Anchor (100/9)", "q": "Estimate \\(\\frac{100}{9}\\) to 2 decimal places using \\(\\frac{1}{9}\\).", "ans": 11.11, "tol": 0.17, "unit": "", "trick": "Use \\(1/9 ≈ 0.111\\): \\(100 \\times \\frac{1}{9} = 11.11\\)."}, {"id": "c92", "cat": "NTA Rounding", "title": "Fraction Anchor (250/9)", "q": "Estimate \\(\\frac{250}{9}\\) to 2 decimal places using \\(\\frac{1}{9}\\).", "ans": 27.78, "tol": 0.42, "unit": "", "trick": "Use \\(1/9 ≈ 0.111\\): \\(250 \\times \\frac{1}{9} = 27.78\\)."}, {"id": "c93", "cat": "NTA Rounding", "title": "Fraction Anchor (100/12)", "q": "Estimate \\(\\frac{100}{12}\\) to 2 decimal places using \\(\\frac{1}{12}\\).", "ans": 8.33, "tol": 0.12, "unit": "", "trick": "Use \\(1/12 ≈ 0.0833\\): \\(100 \\times \\frac{1}{12} = 8.33\\)."}, {"id": "c94", "cat": "NTA Rounding", "title": "Fraction Anchor (150/12)", "q": "Estimate \\(\\frac{150}{12}\\) to 2 decimal places using \\(\\frac{1}{12}\\).", "ans": 12.5, "tol": 0.19, "unit": "", "trick": "Use \\(1/12 ≈ 0.0833\\): \\(150 \\times \\frac{1}{12} = 12.50\\)."}, {"id": "c95", "cat": "NTA Rounding", "title": "Fraction Anchor (100/15)", "q": "Estimate \\(\\frac{100}{15}\\) to 2 decimal places using \\(\\frac{1}{15}\\).", "ans": 6.67, "tol": 0.1, "unit": "", "trick": "Use \\(1/15 ≈ 0.0667\\): \\(100 \\times \\frac{1}{15} = 6.67\\)."}, {"id": "c96", "cat": "NTA Rounding", "title": "Fraction Anchor (200/15)", "q": "Estimate \\(\\frac{200}{15}\\) to 2 decimal places using \\(\\frac{1}{15}\\).", "ans": 13.33, "tol": 0.2, "unit": "", "trick": "Use \\(1/15 ≈ 0.0667\\): \\(200 \\times \\frac{1}{15} = 13.33\\)."}, {"id": "c97", "cat": "NTA Rounding", "title": "Quick Root Product (10√2)", "q": "Evaluate \\(10\\sqrt{2}\\) to 1 decimal place.", "ans": 14.1, "tol": 0.15, "unit": "", "trick": "Use \\(\\sqrt{2} \\approx 1.414\\): \\(10 \\times 1.414 = 14.14\\)."}, {"id": "c98", "cat": "NTA Rounding", "title": "Quick Root Product (20√3)", "q": "Evaluate \\(20\\sqrt{3}\\) to 1 decimal place.", "ans": 34.6, "tol": 0.15, "unit": "", "trick": "Use \\(\\sqrt{3} \\approx 1.732\\): \\(20 \\times 1.732 = 34.64\\)."}, {"id": "c99", "cat": "NTA Rounding", "title": "Quick Root Product (15√5)", "q": "Evaluate \\(15\\sqrt{5}\\) to 1 decimal place.", "ans": 33.5, "tol": 0.15, "unit": "", "trick": "Use \\(\\sqrt{5} \\approx 2.236\\): \\(15 \\times 2.236 = 33.54\\)."}, {"id": "c100", "cat": "NTA Rounding", "title": "Quick Root Product (12√10)", "q": "Evaluate \\(12\\sqrt{10}\\) to 1 decimal place.", "ans": 37.9, "tol": 0.15, "unit": "", "trick": "Use \\(\\sqrt{10} \\approx 3.162\\): \\(12 \\times 3.162 = 37.94\\)."}];
 
     function renderCalcView() {
+      const calcSub = document.getElementById('calcViewSub');
+      if (calcSub) calcSub.textContent = `Solve ugly ${state.exam === 'NEET' ? 'NEET UG' : 'JEE Main'} numericals in seconds without a calculator`;
       document.querySelectorAll('.calc-tab-btn').forEach(btn => {
         const active = btn.dataset.calctab === state.calcTab;
         btn.className = active
@@ -3235,35 +3272,25 @@
     const theoryState = { exam: 'JEE', subject: 'ALL', chapter: 'ALL', answers: {}, openSol: {} };
 
     function renderTheoryView() {
+      // Header exam selector is the single source of truth — no inner toggle.
+      if (theoryState.exam !== state.exam) {
+        theoryState.exam = state.exam;
+        theoryState.subject = 'ALL';
+        theoryState.chapter = 'ALL';
+      }
       const jeeItems = window.__PYQ_THEORY_JEE || [];
       const neetItems = window.__PYQ_THEORY_NEET || [];
-      const allItems = theoryState.exam === 'NEET' ? neetItems : jeeItems;
-      const examBar = document.getElementById('theoryExamBar');
+      const allItems = state.exam === 'NEET' ? neetItems : jeeItems;
+      const examLabel = state.exam === 'NEET' ? 'NEET UG' : 'JEE Main';
+      const titleEl = document.getElementById('theoryViewTitle');
+      if (titleEl) titleEl.textContent = `Theory Questions Vault (${examLabel})`;
+      const subEl = document.getElementById('theoryViewSub');
+      if (subEl) subEl.textContent = `High-yield Statement, Assertion-Reason & Match-List PYQs for ${examLabel} • ${allItems.length} questions`;
       const subjBar = document.getElementById('theorySubjectBar');
       const chapBar = document.getElementById('theoryChapterBar');
       const listHost = document.getElementById('theoryListHost');
       const scoreEl = document.getElementById('theoryScoreBadge');
       if (!chapBar || !listHost) return;
-
-      // Build exam switcher pills
-      if (examBar) {
-        const exams = [
-          { id: 'JEE', label: `JEE Main (${jeeItems.length})` },
-          { id: 'NEET', label: `NEET UG (${neetItems.length})` }
-        ];
-        examBar.innerHTML = exams.map(ex => {
-          const active = theoryState.exam === ex.id;
-          return `<button type="button" data-thexam="${ex.id}" class="th-exam-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900' : 'surface-card text-muted hover:opacity-80'}">${ex.label}</button>`;
-        }).join('');
-        examBar.querySelectorAll('.th-exam-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            theoryState.exam = btn.getAttribute('data-thexam');
-            theoryState.subject = 'ALL';
-            theoryState.chapter = 'ALL';
-            renderTheoryView();
-          });
-        });
-      }
 
       // Build subject pills
       const subjCounts = {};
@@ -3272,7 +3299,7 @@
         subjCounts[s] = (subjCounts[s] || 0) + 1;
       });
       if (subjBar) {
-        const baseSubjs = theoryState.exam === 'NEET' ? ['Physics', 'Chemistry', 'Biology'] : ['Physics', 'Chemistry'];
+        const baseSubjs = state.exam === 'NEET' ? ['Physics', 'Chemistry', 'Biology'] : ['Physics', 'Chemistry'];
         const subjects = ['ALL', ...baseSubjs];
         subjBar.innerHTML = subjects.map(s => {
           const active = theoryState.subject === s;
@@ -3344,7 +3371,7 @@
         const solHtml = solOpen ? `
           <div class="mt-3 p-3.5 rounded-xl surface-subtle text-xs sm:text-sm space-y-1.5 border-l-4 border-emerald-500">
             <div class="font-bold text-emerald-600 dark:text-emerald-400">Official Answer: (${letters[item.ans]})</div>
-            ${item.sol ? `<div class="leading-relaxed">${item.sol}</div>` : '<div class="text-muted">Verified from Official JEE Main 2015–2025 Answer Key.</div>'}
+            ${item.sol ? `<div class="leading-relaxed">${item.sol}</div>` : `<div class="text-muted">Verified from Official ${examLabel} Answer Key.</div>`}
           </div>` : '';
 
         return `
@@ -3530,6 +3557,13 @@
     function renderToolkitView() {
       const host = document.getElementById('toolkitContentHost');
       if (!host) return;
+      // Header exam selector controls Toolkit content — no inner toggle.
+      const examLabel = state.exam === 'NEET' ? 'NEET UG' : 'JEE Main';
+      const tkTitle = document.getElementById('toolkitViewTitle');
+      if (tkTitle) tkTitle.textContent = `Exam Toolkit (${examLabel} 2027)`;
+      const tkSub = document.getElementById('toolkitViewSub');
+      if (tkSub) tkSub.textContent = `${examLabel} Important Dates, High-Weightage Chapters, NTA Syllabus & Must-Know Reactions`;
+      const otherSubject = state.exam === 'NEET' ? 'Mathematics' : 'Biology';
 
       document.querySelectorAll('.tk-tab-btn').forEach(btn => {
         const active = btn.getAttribute('data-tktab') === toolkitState.tab;
@@ -3543,7 +3577,7 @@
       host.classList.add('pz-panel-enter');
 
       if (toolkitState.tab === 'dates') {
-        host.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">` + EXAM_TOOLKIT_DATA.dates.map(card => `
+        host.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">` + EXAM_TOOLKIT_DATA.dates.filter(card => state.exam === 'NEET' ? card.exam.startsWith('NEET') : card.exam.startsWith('JEE')).map(card => `
           <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <div>
@@ -3563,7 +3597,7 @@
           </div>
         `).join('') + `</div>`;
       } else if (toolkitState.tab === 'chapters') {
-        host.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">` + Object.entries(EXAM_TOOLKIT_DATA.chapters).map(([subj, list]) => `
+        host.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">` + Object.entries(EXAM_TOOLKIT_DATA.chapters).filter(([subj]) => subj !== otherSubject).map(([subj, list]) => `
           <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-bold tracking-tight">${subj}</h3>
@@ -3583,7 +3617,7 @@
           </div>
         `).join('') + `</div>`;
       } else if (toolkitState.tab === 'syllabus') {
-        host.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">` + EXAM_TOOLKIT_DATA.syllabus.map(s => `
+        host.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">` + EXAM_TOOLKIT_DATA.syllabus.filter(s => !s.subject.startsWith(otherSubject)).map(s => `
           <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
             <h3 class="text-sm font-bold tracking-tight">${s.subject}</h3>
             <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 space-y-1">
@@ -3763,8 +3797,12 @@
           rememberExam(state.exam);
           state.subject = getSubjectsForExam()[0];
           state.chapter = 'ALL';
+          state.selectedChapters = [];
           state.specialDeck = null;
-          if (state.view !== 'PAPERS') state.view = 'HOME';
+          // Inner screens (Theory/Drills/Toolkit/Papers/Chapters) stay put and
+          // re-render for the new header exam; only Landing/Solve go Home.
+          if (state.view === 'LANDING' || state.view === 'SOLVE') state.view = 'HOME';
+          if (state.view === 'CHAPTERS') ensurePartLoaded(state.exam, state.subject, renderApp);
           renderApp();
         });
       });
