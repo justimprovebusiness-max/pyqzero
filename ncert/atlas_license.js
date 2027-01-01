@@ -136,13 +136,13 @@
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;gap:8px;">
             <span style="font-size:16px;font-weight:800;letter-spacing:-0.01em;">Unlock NCERTZero Pro</span>
-            <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(20,184,166,0.18);color:#5eead4;border:1px solid rgba(45,212,191,0.3);">₹99 Lifetime</span>
+            <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(20,184,166,0.18);color:#5eead4;border:1px solid rgba(45,212,191,0.3);">₹299 Lifetime</span>
           </div>
           <button id="atlasProCloseBtn" type="button" style="display:${blocking ? 'none' : 'inline-flex'};align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;cursor:pointer;font-size:15px;">✕</button>
         </div>
 
         <p style="font-size:12px;color:#94a3b8;line-height:1.55;margin:0 0 14px 0;">
-          First <strong style="color:#e2e8f0;">3 chapters</strong> in BioScope, ChemScope &amp; PhyScope are free to explore. Unlock all <strong style="color:#e2e8f0;">72 NCERT chapters</strong>, 3D labs, mindmaps, formulas &amp; PYQs permanently on this device for <strong style="color:#fb923c;">₹99</strong>.
+          First <strong style="color:#e2e8f0;">3 chapters</strong> in BioScope, ChemScope &amp; PhyScope are free to explore. Unlock all <strong style="color:#e2e8f0;">72 NCERT chapters</strong>, 3D labs, mindmaps, formulas &amp; PYQs permanently on this device for <strong style="color:#fb923c;">₹299</strong>.
         </p>
 
         <div style="background:#020617;border:1px solid #1e293b;border-radius:12px;padding:12px 14px;margin-bottom:12px;">
@@ -154,9 +154,9 @@
         </div>
 
         <div style="background:#020617;border:1px solid #1e293b;border-left:3px solid #14b8a6;border-radius:12px;padding:12px 14px;margin-bottom:14px;">
-          <div style="font-size:12px;font-weight:700;color:#f8fafc;margin-bottom:4px;">Step 2: Pay ₹99 via QR Code</div>
+          <div style="font-size:12px;font-weight:700;color:#f8fafc;margin-bottom:4px;">Step 2: Pay ₹299 via QR Code</div>
           <div style="font-size:11px;color:#94a3b8;line-height:1.5;">
-            Scan our official payment QR to pay <strong style="color:#e2e8f0;">₹99</strong>, then send your payment screenshot + copied <strong style="color:#e2e8f0;">Device ID</strong> to receive your personal Unlock Key.
+            Scan our official payment QR to pay <strong style="color:#e2e8f0;">₹299</strong>, then send your payment screenshot + copied <strong style="color:#e2e8f0;">Device ID</strong> to receive your personal Unlock Key.
           </div>
         </div>
 
