@@ -1061,51 +1061,71 @@
   </div>
 
   <!-- PYQZero Pro Unlock Modal -->
-  <div id="proUnlockModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-[2px] p-4">
-    <div class="pz-modal-card surface-card rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <h3 class="text-base font-bold">Unlock PYQZero Pro</h3>
-          <span class="px-2 py-0.5 rounded-md text-[11px] font-bold accent-soft">₹299 Lifetime</span>
-        </div>
-        <button id="closeProModalBtn" type="button" class="p-1.5 rounded-lg surface-subtle">
+  <div id="proUnlockModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/45 backdrop-blur-[2px] p-4">
+    <div class="pz-modal-card surface-card rounded-3xl max-w-sm w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="flex items-start justify-between">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold" style="background:linear-gradient(135deg,#FEF9EB,#FDF2D6);color:#925614;border:1px solid rgba(217,155,58,.36);">
+          <i data-lucide="crown" class="w-3.5 h-3.5"></i> PYQZero Pro
+        </span>
+        <button id="closeProModalBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Close Pro modal">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <p class="text-xs text-muted leading-relaxed">
-        The first 4 chapters of every subject are free. Unlock all <strong>8,900 verified unique PYQs</strong> (JEE Main + NEET UG 2027 Edition), Multi-Chapter Tests, Timed Sprints, and Spaced Repetition permanently on this device for just <strong>₹299</strong>.
-      </p>
-
-      <!-- Step 1: Copy Unique Device ID -->
-      <div class="p-3.5 rounded-xl surface-subtle space-y-1.5">
-        <div class="text-[11px] font-medium text-muted">Step 1: Copy your unique Device ID</div>
-        <div class="flex items-center justify-between gap-2">
-          <code id="studentDeviceIdDisplay" class="text-sm font-bold tracking-wider select-all">PZ-0000-0000</code>
-          <button id="copyDeviceIdBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold surface-card hover:opacity-80 transition inline-flex items-center gap-1">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy ID
-          </button>
+      <div class="mt-4">
+        <div class="flex items-baseline gap-1.5">
+          <span class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">₹299</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">/ lifetime &middot; No auto-renew</span>
         </div>
-      </div>
-
-      <!-- Step 2: Direct QR Payment Instructions -->
-      <div class="p-3.5 rounded-xl surface-subtle border-l-2 border-l-[#ea580c] space-y-1">
-        <div class="text-xs font-semibold">Step 2: Pay ₹299 via QR Code</div>
-        <p class="text-[11px] text-muted leading-relaxed">
-          Scan our official payment QR to pay <strong>₹299</strong>, then send your payment screenshot along with your copied <strong>Device ID</strong> to receive your personal 12-character Unlock Key.
+        <p class="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+          A calm, student-friendly upgrade for serious JEE &amp; NEET preparation. First 4 chapters of every subject are free.
         </p>
       </div>
 
-      <!-- Step 3: Enter Personal Unlock Key -->
-      <div class="pt-3 border-t border-[var(--border-col)] space-y-2">
-        <label class="block text-xs font-medium text-muted">Step 3: Enter your personal Unlock Key</label>
-        <div class="flex items-center gap-2">
-          <input id="proCodeInput" type="text" placeholder="XXXX-XXXX-XXXX" class="flex-1 px-3 py-2.5 rounded-lg surface-subtle text-xs font-mono font-semibold uppercase tracking-wider focus:outline-none focus:ring-1 focus:ring-zinc-400" />
-          <button id="applyProCodeBtn" type="button" class="tap-target px-4 py-2.5 rounded-lg text-xs font-semibold accent-bg text-white hover:opacity-90 transition">
-            Unlock
-          </button>
+      <ul class="mt-5 space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
+        <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i> All JEE &amp; NEET PYQs unlocked, chapter-wise</li>
+        <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i> Timed tests with +4 / &minus;1 marking</li>
+        <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i> Daily target &amp; weak-question revision</li>
+        <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i> Diagrams &amp; formula vault &middot; Instant progress sync</li>
+      </ul>
+
+      <div class="mt-6 flex flex-col gap-2">
+        <button id="proCtaBtn" type="button" class="w-full py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 active:scale-[0.98] transition-all">
+          Switch to Pro Plan &middot; ₹299
+        </button>
+        <button id="proLaterBtn" type="button" class="w-full py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors">
+          Maybe later
+        </button>
+      </div>
+
+      <div id="proSteps" class="mt-5 pt-4 border-t border-[var(--border-col)] space-y-3">
+        <div class="p-3.5 rounded-xl surface-subtle space-y-1.5">
+          <div class="text-[11px] font-medium text-muted">Step 1: Copy your unique Device ID</div>
+          <div class="flex items-center justify-between gap-2">
+            <code id="studentDeviceIdDisplay" class="text-sm font-bold tracking-wider select-all">PZ-0000-0000</code>
+            <button id="copyDeviceIdBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold surface-card hover:opacity-80 transition inline-flex items-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy ID
+            </button>
+          </div>
         </div>
-        <div id="proCodeMsg" class="text-xs font-medium hidden"></div>
+
+        <div class="p-3.5 rounded-xl surface-subtle space-y-1">
+          <div class="text-xs font-semibold">Step 2: Pay ₹299 via QR Code</div>
+          <p class="text-[11px] text-muted leading-relaxed">
+            Scan our official payment QR to pay <strong>₹299</strong>, then send your payment screenshot along with your copied <strong>Device ID</strong> to receive your personal 12-character Unlock Key.
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-medium text-muted">Step 3: Enter your personal Unlock Key</label>
+          <div class="flex items-center gap-2">
+            <input id="proCodeInput" type="text" placeholder="XXXX-XXXX-XXXX" class="flex-1 min-w-0 px-3 py-2.5 rounded-lg surface-subtle text-xs font-mono font-semibold uppercase tracking-wider focus:outline-none focus:ring-1 focus:ring-zinc-400" />
+            <button id="applyProCodeBtn" type="button" class="tap-target px-4 py-2.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition">
+              Unlock
+            </button>
+          </div>
+          <div id="proCodeMsg" class="text-xs font-medium hidden"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -3961,6 +3981,13 @@
       });
       
       document.getElementById('closeProModalBtn').addEventListener('click', closeAllModals);
+      document.getElementById('proLaterBtn').addEventListener('click', closeAllModals);
+      document.getElementById('proCtaBtn').addEventListener('click', () => {
+        const steps = document.getElementById('proSteps');
+        if (steps) steps.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const inp = document.getElementById('proCodeInput');
+        if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 450);
+      });
       document.getElementById('applyProCodeBtn').addEventListener('click', () => {
         unlockProWithCode(document.getElementById('proCodeInput').value);
       });
