@@ -15,7 +15,8 @@
   <meta name="twitter:title" content="PYQZero — JEE &amp; NEET PYQs" />
   <meta name="twitter:description" content="Zero repeats. Practice only verified unique chapterwise PYQs for JEE Main and NEET UG across Class 11 &amp; 12 PCMB." />
   <meta name="twitter:image" content="https://justimprovebusiness-max.github.io/pyqzero/assets/icon-512.png" />
-  <meta name="theme-color" content="#0a0c10" />
+  <meta name="theme-color" id="pzThemeColor" content="#f8f9fa" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0c10" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="PYQZero" />
   <link rel="manifest" href="manifest.json" />
@@ -33,9 +34,9 @@
       --bg-card: #ffffff;
       --bg-subtle: #f1f3f5;
       --text-main: #111827;
-      --text-muted: #6b7280;
+      --text-muted: #5b6472;
       --border-col: #e5e7eb;
-      --accent: #d9480f;
+      --accent: #c2410c;
       --accent-soft: rgba(217, 72, 15, 0.08);
     }
     .dark {
@@ -43,7 +44,7 @@
       --bg-card: #12151c;
       --bg-subtle: #1a1f29;
       --text-main: #f3f4f6;
-      --text-muted: #9ca3af;
+      --text-muted: #aab3c0;
       --border-col: #232936;
       --accent: #f97316;
       --accent-soft: rgba(249, 115, 22, 0.12);
@@ -442,6 +443,13 @@
     /* chapter checkbox stays 16px visually, hit area grows to ~40px */
     .ch-select-cb { position: relative; }
     .ch-select-cb::after { content: ''; position: absolute; inset: -12px; }
+    /* round2: visible keyboard focus */
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    /* round2: top loading line */
+    #pzLoadingBar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 80; background: var(--accent-soft); overflow: hidden; }
+    #pzLoadingBar::after { content: ''; display: block; height: 100%; width: 40%; background: var(--accent); animation: pzLoadSlide 1s ease-in-out infinite alternate; }
+    @keyframes pzLoadSlide { from { transform: translateX(-60%);} to { transform: translateX(260%);} }
+    @media (prefers-reduced-motion: reduce) { #pzLoadingBar::after { animation: none; width: 100%; } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden antialiased selection:bg-orange-500/20">
@@ -530,8 +538,8 @@
         <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">Choose your exam</h1>
         <p class="text-sm text-muted max-w-md mx-auto leading-relaxed">Zero repeats. Sirf verified unique chapter-wise PYQs — pehle exam chuno, phir practice shuru karo.</p>
         <div class="pt-1">
-          <button id="landingContinueBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold surface-subtle card-interactive tap-target">
-            <i data-lucide="play" class="w-3.5 h-3.5 accent-text"></i><span id="landingContinueText">Continue</span>
+          <button id="landingContinueBtn" type="button" class="hidden inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-sm sm:text-base font-bold surface-subtle card-interactive tap-target shadow-sm">
+            <i data-lucide="play" class="w-5 h-5 accent-text"></i><span id="landingContinueText">Continue</span>
           </button>
         </div>
       </div>
@@ -579,6 +587,10 @@
           <button type="button" data-landing-quick="saved" class="surface-subtle card-interactive tap-target rounded-xl p-3 text-left space-y-1.5"><i data-lucide="bookmark" class="w-4 h-4 accent-text"></i><div class="text-xs sm:text-sm font-semibold">Saved</div></button>
           <button type="button" data-landing-quick="mistakes" class="surface-subtle card-interactive tap-target rounded-xl p-3 text-left space-y-1.5"><i data-lucide="alert-circle" class="w-4 h-4 accent-text"></i><div class="text-xs sm:text-sm font-semibold">Mistakes</div></button>
         </div>
+        <div class="flex items-center justify-center gap-2 pt-1 flex-wrap">
+          <p class="text-[11px] text-muted text-center">Phone par install karo — home screen se ek tap me khulega, offline bhi chalega.</p>
+          <button id="installAppBtn" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold accent-soft">Install App</button>
+        </div>
       </div>
     </section>
 
@@ -607,6 +619,10 @@
               <div class="text-[10px] uppercase tracking-wider text-muted">Accuracy</div>
               <div id="homeAccuracy" class="text-sm font-bold mt-0.5">—</div>
             </div>
+            <div class="surface-subtle rounded-xl px-3.5 py-2 text-center min-w-[74px]" title="Consecutive days with at least 1 PYQ solved">
+              <div class="text-[10px] uppercase tracking-wider text-muted">Streak</div>
+              <div class="text-sm font-bold mt-0.5 inline-flex items-center gap-1"><i data-lucide="flame" class="w-3.5 h-3.5 accent-text"></i><span id="homeStreakCount">0 days</span></div>
+            </div>
             <button id="cycleGoalBtn" type="button" class="surface-subtle card-interactive rounded-xl px-3.5 py-2 text-left min-w-[110px]" title="Tap to change daily target">
               <div class="flex items-center justify-between gap-2 text-[10px] uppercase tracking-wider text-muted">
                 <span>Daily</span>
@@ -627,6 +643,13 @@
           </div>
           <div class="h-1 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
             <div id="barUniqueFill" class="h-full accent-bg rounded-full transition-all duration-300" style="width: 50%;"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] pt-1">
+            <span class="font-semibold">Your progress</span>
+            <span class="text-muted" id="homeOverallText">0 / 0 attempted • 0%</span>
+          </div>
+          <div class="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden" role="progressbar" aria-label="Overall PYQ progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="homeOverallBarWrap">
+            <div id="homeOverallBar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
           </div>
         </div>
       </div>
@@ -788,10 +811,12 @@
           </button>
           <div class="relative flex-1 sm:flex-initial">
             <i data-lucide="search" class="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="chapterSearchInput" type="text" placeholder="Filter chapters..." class="w-full sm:w-48 pl-8 pr-3 py-1.5 text-xs rounded-lg surface-card focus:outline-none focus:ring-1 focus:ring-zinc-400" />
+            <input id="chapterSearchInput" type="search" aria-label="Filter chapters" placeholder="Filter chapters..." class="w-full sm:w-48 pl-8 pr-3 py-1.5 text-xs rounded-lg surface-card focus:outline-none focus:ring-1 focus:ring-zinc-400" />
           </div>
         </div>
       </div>
+
+      <div id="chaptersFreeNote" class="hidden text-xs font-medium accent-soft rounded-xl px-3.5 py-2.5">Pehle 4 chapters har subject ke <strong>FREE</strong> hain — baaki chapters Pro (₹299 lifetime) me unlock hote hain.</div>
 
       <!-- Mixed Subject Practice Strip -->
       <div class="surface-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -832,7 +857,7 @@
         <div class="flex items-center gap-3">
           <div class="px-3 py-1 rounded-lg surface-subtle font-mono font-bold text-sm flex items-center gap-1.5">
             <i data-lucide="clock" class="w-4 h-4"></i>
-            <span id="testTimerDisplay">30:00</span>
+            <span class="text-[11px] font-semibold text-muted">Time left</span><span id="testTimerDisplay" class="text-base" role="timer" aria-label="Time left">30:00</span>
           </div>
           <div class="text-xs">
             <div class="font-semibold">Timed Sprint (<span id="testQCountLabel">20</span> Qs)</div>
@@ -871,6 +896,13 @@
             <i data-lucide="timer" class="w-3.5 h-3.5"></i> Test
           </button>
         </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <div class="flex-1 h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden" role="progressbar" aria-label="Question progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="solveProgressWrap">
+          <div id="solveProgressFill" class="h-full accent-bg rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <span id="solveProgressText" class="text-[11px] font-semibold text-muted shrink-0">0%</span>
       </div>
 
       <!-- Two clear sections: Quiz (answers hidden, default) / Revision (marked answers) -->
@@ -1010,7 +1042,7 @@
     <div class="surface-card rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold">Timed Sprint Summary</h3>
-        <button id="closeTestModalBtn" type="button" class="p-1.5 rounded-lg surface-subtle">
+        <button id="closeTestModalBtn" type="button" aria-label="Close" class="p-1.5 rounded-lg surface-subtle">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -1056,7 +1088,7 @@
           <i data-lucide="settings" class="w-4 h-4 accent-text"></i>
           <h3 class="text-base font-bold tracking-tight">Settings</h3>
         </div>
-        <button id="closeSettingsModalBtn" type="button" class="p-1.5 rounded-lg surface-subtle hover:opacity-80 transition">
+        <button id="closeSettingsModalBtn" type="button" aria-label="Close" class="p-1.5 rounded-lg surface-subtle hover:opacity-80 transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -1158,8 +1190,8 @@
       <ul class="mt-5 space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
         <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i> All JEE &amp; NEET PYQs unlocked, chapter-wise</li>
         <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i> Timed tests with +4 / &minus;1 marking</li>
-        <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i> Daily target &amp; weak-question revision</li>
-        <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i> Diagrams &amp; formula vault &middot; Instant progress sync</li>
+        <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i> Practice All chapters mixed deck &middot; Progress sync (Google login)</li>
+        <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i> Diagrams question ke saath inline &middot; Chapter formula sheets</li>
       </ul>
 
       <div class="mt-6 flex flex-col gap-2">
@@ -1190,14 +1222,14 @@
         </div>
 
         <div class="space-y-2">
-          <label class="block text-xs font-medium text-muted">Step 3: Enter your personal Unlock Key</label>
+          <label for="proCodeInput" class="block text-xs font-medium text-muted">Step 3: Enter your personal Unlock Key</label>
           <div class="flex items-center gap-2">
-            <input id="proCodeInput" type="text" placeholder="XXXX-XXXX-XXXX" class="flex-1 min-w-0 px-3 py-2.5 rounded-lg surface-subtle text-xs font-mono font-semibold uppercase tracking-wider focus:outline-none focus:ring-1 focus:ring-zinc-400" />
+            <input id="proCodeInput" type="text" placeholder="XXXX-XXXX-XXXX" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="proCodeMsg" class="flex-1 min-w-0 px-3 py-2.5 rounded-lg surface-subtle text-xs font-mono font-semibold uppercase tracking-wider focus:outline-none focus:ring-1 focus:ring-zinc-400" />
             <button id="applyProCodeBtn" type="button" class="tap-target px-4 py-2.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition">
               Unlock
             </button>
           </div>
-          <div id="proCodeMsg" class="text-xs font-medium hidden"></div>
+          <div id="proCodeMsg" role="alert" class="text-xs font-medium hidden"></div>
         </div>
       </div>
     </div>
@@ -1211,7 +1243,7 @@
           <div class="text-[11px] font-semibold uppercase tracking-wider accent-text">Quick Reference</div>
           <h3 id="formulaModalTitle" class="text-base font-bold truncate">Chapter Formulas</h3>
         </div>
-        <button id="closeFormulaModalBtn" type="button" class="p-1.5 rounded-lg surface-subtle shrink-0">
+        <button id="closeFormulaModalBtn" type="button" aria-label="Close" class="p-1.5 rounded-lg surface-subtle shrink-0">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -1238,7 +1270,9 @@
   </div>
 
   <!-- Toast -->
-  <div id="toastEl" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold shadow-lg"></div>
+  <div id="toastEl" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold shadow-lg"></div>
+  <div id="pzLoadingBar" class="hidden" role="progressbar" aria-label="Loading questions"></div>
+  <div id="pzOfflineBar" class="hidden fixed top-0 left-0 right-0 z-[70] text-center text-xs font-semibold py-2 px-3 bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">Offline ho — saved progress aur pehle se loaded questions chalenge. Naye chapters ke liye internet chahiye.</div>
 
   <script src="data/diagrams.js"></script>
   <script src="data/diagrams_neet_special.js"></script>
@@ -1365,6 +1399,13 @@
     let PYQ_BANK = inflateBank(RAW_PYQ_BANK);
     const LOADED_PARTS = new Set();
 
+    let pzLoadingCount = 0;
+    function pzSetLoading(on) {
+      pzLoadingCount = Math.max(0, pzLoadingCount + (on ? 1 : -1));
+      const bar = document.getElementById('pzLoadingBar');
+      if (bar) bar.classList.toggle('hidden', pzLoadingCount === 0);
+    }
+
     function ensurePartLoaded(exam, subject, cb) {
       if (!IS_MODULAR_EXTERNAL) { if (cb) cb(); return; }
       const info = PART_MANIFEST[exam]?.[subject];
@@ -1375,17 +1416,20 @@
         if (cb) cb();
         return;
       }
-      showToast(`Loading ${exam} ${subject}...`);
+      pzSetLoading(true);
+      showToast(`Loading ${exam} ${subject} questions...`);
       const s = document.createElement('script');
       s.src = info.file;
       s.onload = () => {
+        pzSetLoading(false);
         const arr = (window.__PYQ_PARTS && window.__PYQ_PARTS[info.key]) || [];
         if (arr.length) PYQ_BANK = PYQ_BANK.concat(arr);
         LOADED_PARTS.add(info.key);
         if (cb) cb();
       };
       s.onerror = () => {
-        showToast(`Could not load ${info.file}`);
+        pzSetLoading(false);
+        showToast(navigator.onLine === false ? 'Offline ho — ye chapter load nahi hua. Internet on karke dobara try karo.' : `Could not load ${subject} questions. Dobara try karo.`);
         if (cb) cb();
       };
       document.head.appendChild(s);
@@ -1478,6 +1522,7 @@
         }
       } catch (e) {}
       state.deviceId = getOrCreateDeviceId();
+      syncThemeColor();
       try {
         const expected = deriveUnlockKey(state.deviceId);
         const savedLic = JSON.parse(localStorage.getItem(PRO_KEY) || 'null');
@@ -1542,7 +1587,7 @@
     }
 
     function unlockProWithCode(rawCode) {
-      const code = String(rawCode || '').trim().toUpperCase();
+      const code = String(rawCode || '').trim().toUpperCase().replace(/\s+/g, '');
       const msgEl = document.getElementById('proCodeMsg');
       const expected = deriveUnlockKey(state.deviceId);
       if (code === expected) {
@@ -1552,7 +1597,11 @@
         showToast('PYQZero Pro permanently unlocked on this device.');
         renderApp();
       } else {
-        msgEl.textContent = 'Invalid key for this Device ID (' + state.deviceId + '). Keys are device-locked and cannot be shared.';
+        msgEl.textContent = !code
+          ? 'Pehle Unlock Key daalo — format: XXXX-XXXX-XXXX.'
+          : (code.replace(/-/g, '').length !== 12
+            ? 'Key 12 characters ki hoti hai (XXXX-XXXX-XXXX). Dobara check karke daalo.'
+            : 'Invalid key for this Device ID (' + state.deviceId + '). Keys are device-locked and cannot be shared.');
         msgEl.className = 'text-xs font-medium text-rose-600';
         msgEl.classList.remove('hidden');
       }
@@ -2310,6 +2359,24 @@
       document.getElementById('dailyGoalTarget').textContent = state.dailyGoal;
       document.getElementById('dailyGoalBar').style.width = Math.min(100, Math.round((todayDone / state.dailyGoal) * 100)) + '%';
 
+      // Streak: consecutive days (ending today, or yesterday if today not started) with >=1 solve
+      let streak = 0;
+      {
+        const d = new Date();
+        const keyOf = dt => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+        if (!((state.dailyLog[keyOf(d)] || []).length)) d.setDate(d.getDate() - 1);
+        while ((state.dailyLog[keyOf(d)] || []).length) { streak++; d.setDate(d.getDate() - 1); }
+      }
+      const streakEl = document.getElementById('homeStreakCount');
+      if (streakEl) streakEl.textContent = streak + (streak === 1 ? ' day' : ' days');
+      const overallPct = uniqueCount ? Math.round((solved / uniqueCount) * 100) : 0;
+      const oText = document.getElementById('homeOverallText');
+      if (oText) oText.textContent = `${solved.toLocaleString()} / ${uniqueCount.toLocaleString()} attempted • ${overallPct}%`;
+      const oBar = document.getElementById('homeOverallBar');
+      if (oBar) oBar.style.width = overallPct + '%';
+      const oWrap = document.getElementById('homeOverallBarWrap');
+      if (oWrap) oWrap.setAttribute('aria-valuenow', String(overallPct));
+
       const icons = { Physics: 'atom', Chemistry: 'flask-conical', Maths: 'sigma', Biology: 'dna' };
       const subjects = getSubjectsForExam();
       const grid = document.getElementById('homeSubjectGrid');
@@ -2395,9 +2462,14 @@
           ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold accent-bg text-white transition'
           : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold surface-card text-muted hover:opacity-80 transition';
       }
-      const chapters = Array.from(map.values())
-        .filter(c => (!q || c.name.toLowerCase().includes(q)) && (!state.highYieldOnly || HIGH_YIELD_CHAPTERS.has(c.name)))
+      const sortedAll = Array.from(map.values())
         .sort((a, b) => (HIGH_YIELD_CHAPTERS.has(b.name) ? 1 : 0) - (HIGH_YIELD_CHAPTERS.has(a.name) ? 1 : 0) || a.cls.localeCompare(b.cls) || b.highRf - a.highRf);
+      // Free/Pro rank is fixed by the full list — search/filter must not unlock paid chapters
+      sortedAll.forEach((c, i) => { c.rank = i; });
+      const chapters = sortedAll
+        .filter(c => (!q || c.name.toLowerCase().includes(q)) && (!state.highYieldOnly || HIGH_YIELD_CHAPTERS.has(c.name)));
+      const freeNote = document.getElementById('chaptersFreeNote');
+      if (freeNote) freeNote.classList.toggle('hidden', state.isPro);
 
       const grid = document.getElementById('chapterGrid');
       if (!chapters.length) {
@@ -2416,21 +2488,25 @@
         }
       }
 
-      grid.innerHTML = chapters.map((ch, idx) => {
+      grid.innerHTML = chapters.map((ch) => {
         const pct = ch.total ? Math.round((ch.solved / ch.total) * 100) : 0;
-        const locked = !state.isPro && idx >= FREE_CHAPTERS_PER_SUBJECT;
+        const locked = !state.isPro && ch.rank >= FREE_CHAPTERS_PER_SUBJECT;
+        const planChip = state.isPro ? '' : (locked
+          ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold accent-soft shrink-0">PRO</span>'
+          : '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 shrink-0">FREE</span>');
         const checked = !locked && state.selectedChapters.includes(ch.name);
         return `
-          <div data-ch="${escapeHtml(ch.name)}" data-locked="${locked ? '1' : '0'}" class="ch-card tap-target surface-card card-interactive rounded-xl p-4 text-left space-y-2.5 cursor-pointer ${locked ? 'opacity-75' : ''} ${checked ? 'ring-2 ring-[#ea580c]' : ''}">
+          <div data-ch="${escapeHtml(ch.name)}" data-locked="${locked ? '1' : '0'}" role="button" tabindex="0" aria-label="${escapeHtml(ch.name)}${locked ? ' (Pro chapter, locked)' : ''}, ${ch.solved} of ${ch.total} attempted, ${pct} percent" class="ch-card tap-target surface-card card-interactive rounded-xl p-4 text-left space-y-2.5 cursor-pointer ${locked ? 'opacity-75' : ''} ${checked ? 'ring-2 ring-[#ea580c]' : ''}">
             <div class="flex items-start justify-between gap-2.5">
               <div class="flex items-start gap-2.5 min-w-0">
-                <button type="button" data-ch="${escapeHtml(ch.name)}" data-locked="${locked ? '1' : '0'}" aria-label="Select chapter" class="ch-select-cb mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 transition ${checked ? 'accent-bg border-transparent text-white' : 'border-zinc-300 dark:border-zinc-600 surface-subtle'}">
+                <button type="button" data-ch="${escapeHtml(ch.name)}" data-locked="${locked ? '1' : '0'}" aria-label="Select ${escapeHtml(ch.name)} for combined practice" aria-pressed="${checked ? 'true' : 'false'}" class="ch-select-cb mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 transition ${checked ? 'accent-bg border-transparent text-white' : 'border-zinc-300 dark:border-zinc-600 surface-subtle'}">
                   ${checked ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
                 </button>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 min-w-0">
                     <span class="text-sm font-semibold truncate">${escapeHtml(ch.name)}</span>
                     ${HIGH_YIELD_CHAPTERS.has(ch.name) ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold accent-soft shrink-0">High Yield</span>' : ''}
+                    ${planChip}
                   </div>
                   <div class="flex items-center gap-2 mt-1 text-[11px] text-muted flex-wrap">
                     <span>Class ${ch.cls}</span>
@@ -2445,6 +2521,10 @@
             </div>
             <div class="h-1 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
               <div class="h-full accent-bg rounded-full" style="width:${pct}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-muted">
+              <span>${ch.solved > 0 ? `${ch.solved} / ${ch.total} attempted` : 'Not started yet'}</span>
+              <span class="font-bold ${pct > 0 ? 'accent-text' : ''}">${pct}%</span>
             </div>
           </div>
         `;
@@ -2464,6 +2544,9 @@
       });
 
       grid.querySelectorAll('.ch-card').forEach(btn => {
+        btn.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); btn.click(); }
+        });
         btn.addEventListener('click', () => {
           if (btn.dataset.locked === '1') { openProModal(); return; }
           state.chapter = btn.dataset.ch;
@@ -2517,6 +2600,8 @@
 
       if (!deck.length) {
         counterEl.textContent = '0 / 0';
+        const pf0 = document.getElementById('solveProgressFill'); if (pf0) pf0.style.width = '0%';
+        const pt0 = document.getElementById('solveProgressText'); if (pt0) pt0.textContent = '0%';
         const emptyCopy = state.specialDeck === 'BOOKMARKED'
           ? { h: 'Abhi kuch saved nahi', p: 'Question par bookmark dabao, woh yahan saved milega.', b: 'Practice shuru karo' }
           : state.specialDeck === 'MISTAKES'
@@ -2557,6 +2642,11 @@
       const repeats = q.repeats || [];
 
       counterEl.textContent = `${state.currentIndex + 1} / ${deck.length}`;
+      counterEl.setAttribute('aria-label', `Question ${state.currentIndex + 1} of ${deck.length}`);
+      const solvePct = deck.length ? Math.round(((state.currentIndex + 1) / deck.length) * 100) : 0;
+      const pf = document.getElementById('solveProgressFill'); if (pf) pf.style.width = solvePct + '%';
+      const pt = document.getElementById('solveProgressText'); if (pt) pt.textContent = solvePct + '%';
+      const pw = document.getElementById('solveProgressWrap'); if (pw) pw.setAttribute('aria-valuenow', String(solvePct));
 
       const rfBadge = rf >= 2
         ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold accent-soft">RF ${rf}</span>`
@@ -2630,7 +2720,7 @@
             <div class="surface-subtle rounded-xl p-4">
               <label class="block text-xs font-medium text-muted mb-2">Numerical Answer</label>
               <div class="flex items-center gap-2 max-w-xs">
-                <input id="numAnswerInput" type="text" value="${escapeHtml(val)}" placeholder="Enter value" class="flex-1 px-3 py-2 rounded-lg surface-card text-sm font-semibold focus:outline-none focus:ring-1 focus:ring-zinc-400" />
+                <input id="numAnswerInput" type="text" inputmode="decimal" aria-label="Numerical answer" value="${escapeHtml(val)}" placeholder="Enter value" class="flex-1 px-3 py-2 rounded-lg surface-card text-sm font-semibold focus:outline-none focus:ring-1 focus:ring-zinc-400" />
                 <button id="checkNumBtn" type="button" class="tap-target px-4 py-2 rounded-lg text-xs font-semibold bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 transition">${isTest ? 'Save' : 'Check'}</button>
               </div>
               ${statusLine}
@@ -3720,14 +3810,22 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function syncThemeColor() {
+      const meta = document.getElementById('pzThemeColor');
+      if (meta) meta.setAttribute('content', state.dark ? '#0a0c10' : '#f8f9fa');
+    }
+
     function setThemeMode(isDark) {
       state.dark = !!isDark;
       document.documentElement.classList.toggle('dark', state.dark);
+      syncThemeColor();
       try { localStorage.setItem('pyqzero_dark_v1', state.dark ? '1' : '0'); } catch (e) {}
       syncSettingsModalUI();
     }
 
     let lastRenderedView = null;
+    let pzFromPopState = false;
+    const pzScrollByView = {};
     function renderApp() {
       renderNavbar();
       const viewMap = {
@@ -3752,13 +3850,26 @@
         }
       });
       if (lastRenderedView !== state.view) {
+        if (lastRenderedView) pzScrollByView[lastRenderedView] = window.scrollY || 0;
         if (state.view === 'SOLVE' && state.mode !== 'TEST') {
           state.studyMode = 'QUIZ';
           state.showSolution = false;
           state.showCluster = false;
         }
+        const prevView = lastRenderedView;
         lastRenderedView = state.view;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        try {
+          if (pzFromPopState) {
+            window.scrollTo({ top: pzScrollByView[state.view] || 0 });
+          } else if (prevView === null) {
+            history.replaceState({ pzView: state.view }, '');
+            window.scrollTo({ top: 0 });
+          } else {
+            history.pushState({ pzView: state.view }, '');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        } catch (e) { window.scrollTo({ top: 0 }); }
+        pzFromPopState = false;
       }
 
       document.body.dataset.view = state.view;
@@ -4284,6 +4395,42 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+      window.addEventListener('popstate', e => {
+        const target = e.state && e.state.pzView;
+        if (!target || target === state.view) return;
+        if (state.mode === 'TEST' && target !== 'SOLVE') {
+          try { history.pushState({ pzView: 'SOLVE' }, ''); } catch (err) {}
+          showToast('Pehle timed sprint submit/exit karo, phir back jao.');
+          return;
+        }
+        pzFromPopState = true;
+        closeAllModals();
+        state.view = target;
+        if (target === 'HOME' || target === 'LANDING') state.specialDeck = null;
+        renderApp();
+      });
+      const syncOfflineBar = () => {
+        const bar = document.getElementById('pzOfflineBar');
+        if (bar) bar.classList.toggle('hidden', navigator.onLine !== false);
+      };
+      window.addEventListener('offline', syncOfflineBar);
+      window.addEventListener('online', () => { syncOfflineBar(); showToast('Online ho gaye — sab sync ho jayega.'); });
+      syncOfflineBar();
+      let pzInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        pzInstallPrompt = e;
+        const b = document.getElementById('installAppBtn');
+        if (b) { b.classList.remove('hidden'); }
+      });
+      document.getElementById('installAppBtn')?.addEventListener('click', async () => {
+        if (!pzInstallPrompt) return;
+        pzInstallPrompt.prompt();
+        try { await pzInstallPrompt.userChoice; } catch (e) {}
+        pzInstallPrompt = null;
+        document.getElementById('installAppBtn')?.classList.add('hidden');
+      });
       loadProgress();
       initEvents();
       renderApp();

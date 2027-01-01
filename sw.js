@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pyqzero-v15-interface-fixes';
+const CACHE_NAME = 'pyqzero-v16-round2-audit';
 const CORE_ASSETS = [
   "./",
   "./index.html",
