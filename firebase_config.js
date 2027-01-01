@@ -1,12 +1,11 @@
 /**
- * NCERTZero Firebase Configuration (Live — Project: ncertzero)
+ * NCERTZero Firebase Configuration (Live — Project: justimprove-apps)
  */
 window.NCERTZERO_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAoluF78pJt7n8OHltFVprf6vSHrvYNR88",
-  authDomain: "ncertzero.firebaseapp.com",
-  projectId: "ncertzero",
-  storageBucket: "ncertzero.firebasestorage.app",
-  messagingSenderId: "129392337197",
-  appId: "1:129392337197:web:0575b737d5a1730a93f3a4",
-  measurementId: "G-C8FLWGHP35"
+  apiKey: "AIzaSyBcGt-Wjtj9tz8xfrF2fmb4YwIdhDicYlQ",
+  authDomain: "justimprove-apps.firebaseapp.com",
+  projectId: "justimprove-apps",
+  storageBucket: "justimprove-apps.firebasestorage.app",
+  messagingSenderId: "120335664150",
+  appId: "1:120335664150:web:61a2727db2112bdb73a137"
 };

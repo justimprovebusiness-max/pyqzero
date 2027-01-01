@@ -1,6 +1,6 @@
 /**
  * PYQZero — Firebase Google Sign-In & Firestore Cloud Sync
- * Shares Firebase project 'ncertzero' with isolated Firestore namespace: users/{uid}.pyqzero
+ * Shares Firebase project 'justimprove-apps' with isolated Firestore namespace: users/{uid}.pyqzero
  */
 (function () {
   const FB_SDK_VER = '10.14.1';
