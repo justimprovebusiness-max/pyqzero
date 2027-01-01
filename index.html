@@ -788,10 +788,6 @@
         </div>
 
         <div id="solveControlsBar" class="flex items-center gap-2 flex-wrap">
-          <div class="flex items-center p-0.5 rounded-lg surface-subtle gap-0.5" role="tablist" aria-label="Study mode">
-            <button type="button" data-smode="PAPER" class="smode-btn px-2.5 py-1 rounded-md text-xs font-semibold transition">Paper</button>
-            <button type="button" data-smode="QUIZ" class="smode-btn px-2.5 py-1 rounded-md text-xs font-semibold transition">Quiz</button>
-          </div>
           <button id="openFormulasBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold surface-card hover:opacity-80 transition">
             <i data-lucide="sigma" class="w-3.5 h-3.5 accent-text"></i> Formulas
           </button>
@@ -809,6 +805,18 @@
             <i data-lucide="timer" class="w-3.5 h-3.5"></i> Test
           </button>
         </div>
+      </div>
+
+      <!-- Two clear sections: Quiz (answers hidden, default) / Revision (marked answers) -->
+      <div id="studyModeTabs" class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl surface-subtle" role="tablist" aria-label="Question mode">
+        <button type="button" data-smode="QUIZ" class="smode-btn rounded-xl px-3 py-2.5 text-left transition" aria-selected="true">
+          <span class="block text-sm font-bold leading-tight">Quiz Mode</span>
+          <span class="block text-[11px] leading-tight opacity-75 mt-0.5">Answers hidden · pehle khud try karo</span>
+        </button>
+        <button type="button" data-smode="PAPER" class="smode-btn rounded-xl px-3 py-2.5 text-left transition" aria-selected="false">
+          <span class="block text-sm font-bold leading-tight">Revision</span>
+          <span class="block text-[11px] leading-tight opacity-75 mt-0.5">Marked answers · solution ke saath</span>
+        </button>
       </div>
 
       <!-- Question Card -->
@@ -1351,7 +1359,7 @@
       dailyLog: {},
       sortBy: 'RF_DESC',
       mode: 'PRACTICE',
-      studyMode: 'PAPER',
+      studyMode: 'QUIZ', // Default: answers hidden. 'PAPER' internal = Revision (marked answers)
       currentIndex: 0,
       showSolution: false,
       showCluster: false,
@@ -2374,6 +2382,7 @@
       const isTest = state.mode === 'TEST';
       document.getElementById('testModeBanner').classList.toggle('hidden', !isTest);
       document.getElementById('solveControlsBar').classList.toggle('hidden', isTest);
+      document.getElementById('studyModeTabs')?.classList.toggle('hidden', isTest);
 
       const backLabel = state.specialDeck ? 'Home' : 'Chapters';
       document.getElementById('backFromSolveLabel').textContent = backLabel;
@@ -2393,9 +2402,10 @@
 
       document.querySelectorAll('.smode-btn').forEach(btn => {
         const active = btn.dataset.smode === state.studyMode;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
         btn.className = active
-          ? 'smode-btn px-2.5 py-1 rounded-md text-xs font-semibold transition bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
-          : 'smode-btn px-2.5 py-1 rounded-md text-xs font-medium transition text-muted hover:text-[var(--text-main)]';
+          ? 'smode-btn rounded-xl px-3 py-2.5 text-left transition bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-sm'
+          : 'smode-btn rounded-xl px-3 py-2.5 text-left transition text-muted hover:text-[var(--text-main)]';
       });
 
       const highRfBtn = document.getElementById('highRfToggleBtn');
@@ -2457,7 +2467,7 @@
       if (q.type === 'mcq') {
         const labels = ['A', 'B', 'C', 'D'];
         if (isPaper) {
-          // Clean Paper-style read layout: Question + Options cleanly displayed with verified answer marked
+          // Revision (marked answers) layout: options displayed with verified answer marked + solution
           interactiveHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">` + q.opts.map((opt, idx) => {
             const isAns = idx === q.ans;
             const cls = isAns
@@ -2532,19 +2542,23 @@
       const footerActions = !isTest ? `
         <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border-col)]">
           <div class="flex flex-wrap items-center gap-2">
-            ${!isPaper ? `
+            ${!isPaper ? (hasAnswered ? `
               <button id="toggleSolBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold surface-subtle hover:opacity-80 transition">
                 <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
                 ${state.showSolution ? 'Hide Solution' : 'Solution'}
               </button>
             ` : `
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium surface-subtle text-muted">
+                <i data-lucide="eye-off" class="w-3.5 h-3.5"></i> Pehle answer chuno — solution uske baad
+              </span>
+            `) : `
               <button id="markReadDoneBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${prog.solved ? 'bg-emerald-600 text-white' : 'surface-subtle hover:opacity-80'}">
                 <i data-lucide="check" class="w-3.5 h-3.5"></i>
                 ${prog.solved ? 'Revised' : 'Mark Revised'}
               </button>
             `}
-            ${window.PYQPrivateAI ? window.PYQPrivateAI.buttonHtml() : ''}
-            ${repeats.length > 0 ? `
+            ${(isPaper || hasAnswered) && window.PYQPrivateAI ? window.PYQPrivateAI.buttonHtml() : ''}
+            ${(isPaper || hasAnswered) && repeats.length > 0 ? `
               <button id="toggleClusterBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold accent-soft hover:opacity-80 transition">
                 <i data-lucide="layers" class="w-3.5 h-3.5"></i>
                 ${state.showCluster ? 'Hide Repeats' : `${repeats.length} Repeat${repeats.length > 1 ? 's' : ''}`}
@@ -2563,7 +2577,7 @@
 
       const ansLabel = q.type === 'mcq' ? ['A', 'B', 'C', 'D'][q.ans] : String(q.ans);
       const ansFullText = q.type === 'mcq' && q.opts[q.ans] ? formatMathText(q.opts[q.ans]) : escapeHtml(String(q.ans));
-      const solDrawer = (!isTest && (isPaper || state.showSolution)) ? `
+      const solDrawer = (!isTest && (isPaper || (hasAnswered && state.showSolution))) ? `
         <div class="rounded-xl p-4 sm:p-5 surface-subtle border-l-4 border-l-emerald-600 space-y-3 sol-math">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-400">${q.type === 'mcq' ? 'Verified Answer: Option ' + escapeHtml(ansLabel) : 'Verified Answer: ' + escapeHtml(ansLabel)}</div>
@@ -2575,7 +2589,7 @@
         </div>
       ` : '';
 
-      const clusterDrawer = (!isTest && state.showCluster && repeats.length > 0) ? `
+      const clusterDrawer = (!isTest && (isPaper || hasAnswered) && state.showCluster && repeats.length > 0) ? `
         <div class="rounded-xl p-4 sm:p-5 surface-subtle space-y-3 sol-math">
           <div class="flex items-center justify-between gap-2">
             <div class="text-xs sm:text-sm font-bold">Repeated Shift Variants (${rf} total occurrences)</div>
@@ -3638,6 +3652,11 @@
         }
       });
       if (lastRenderedView !== state.view) {
+        if (state.view === 'SOLVE' && state.mode !== 'TEST') {
+          state.studyMode = 'QUIZ';
+          state.showSolution = false;
+          state.showCluster = false;
+        }
         lastRenderedView = state.view;
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }

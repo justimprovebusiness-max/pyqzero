@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pyqzero-private-ai-v10-pro-modal';
+const CACHE_NAME = 'pyqzero-private-ai-v11-quiz-default';
 const CORE_ASSETS = [
   "./",
   "./index.html",
