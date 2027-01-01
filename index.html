@@ -453,7 +453,7 @@
   <!-- Minimal Architectural Top Bar -->
   <header class="sticky top-0 z-30 surface-card border-x-0 border-t-0 backdrop-blur-md">
     <div class="max-w-5xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
-      <!-- Top-Left Controls: Settings + Pro ₹99 + Brand -->
+      <!-- Top-Left Controls: Settings + Pro ₹299 + Brand -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         
 
@@ -480,9 +480,9 @@
         <button id="pzAuthBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition surface-subtle hover:opacity-85 shrink-0" title="Sign in with Google">
           <span>Sign in</span>
         </button>
-        <button id="openProModalBtn" type="button" class="pro-pill-calm inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold shrink-0" title="Upgrade to PYQZero Pro (₹99 Lifetime)">
+        <button id="openProModalBtn" type="button" class="pro-pill-calm inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold shrink-0" title="Upgrade to PYQZero Pro (₹299 Lifetime)">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-          <span><span class="hidden sm:inline">Pro • </span>₹99</span>
+          <span><span class="hidden sm:inline">Pro • </span>₹299</span>
         </button>
         <button id="openSettingsBtn" type="button" class="pz-icon-btn rounded-lg surface-subtle hover:opacity-85 transition" aria-label="Open settings" title="Settings">
           <i data-lucide="settings" class="w-4 h-4"></i>
@@ -1051,10 +1051,10 @@
       <div class="p-3.5 rounded-xl pro-pill-calm flex items-center justify-between gap-3">
         <div>
           <div class="text-xs font-bold">PYQZero Pro Plan</div>
-          <div id="settingsPlanSub" class="text-[11px] opacity-85">Unlock all chapters • ₹99 Lifetime</div>
+          <div id="settingsPlanSub" class="text-[11px] opacity-85">Unlock all chapters • ₹299 Lifetime</div>
         </div>
         <button id="settingsOpenProBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:opacity-90 transition shrink-0">
-          ₹99 Pro
+          ₹299 Pro
         </button>
       </div>
     </div>
@@ -1066,7 +1066,7 @@
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <h3 class="text-base font-bold">Unlock PYQZero Pro</h3>
-          <span class="px-2 py-0.5 rounded-md text-[11px] font-bold accent-soft">₹99 Lifetime</span>
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-bold accent-soft">₹299 Lifetime</span>
         </div>
         <button id="closeProModalBtn" type="button" class="p-1.5 rounded-lg surface-subtle">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1074,7 +1074,7 @@
       </div>
 
       <p class="text-xs text-muted leading-relaxed">
-        The first 4 chapters of every subject are free. Unlock all <strong>8,900 verified unique PYQs</strong> (JEE Main + NEET UG 2027 Edition), Multi-Chapter Tests, Timed Sprints, and Spaced Repetition permanently on this device for just <strong>₹99</strong>.
+        The first 4 chapters of every subject are free. Unlock all <strong>8,900 verified unique PYQs</strong> (JEE Main + NEET UG 2027 Edition), Multi-Chapter Tests, Timed Sprints, and Spaced Repetition permanently on this device for just <strong>₹299</strong>.
       </p>
 
       <!-- Step 1: Copy Unique Device ID -->
@@ -1090,9 +1090,9 @@
 
       <!-- Step 2: Direct QR Payment Instructions -->
       <div class="p-3.5 rounded-xl surface-subtle border-l-2 border-l-[#ea580c] space-y-1">
-        <div class="text-xs font-semibold">Step 2: Pay ₹99 via QR Code</div>
+        <div class="text-xs font-semibold">Step 2: Pay ₹299 via QR Code</div>
         <p class="text-[11px] text-muted leading-relaxed">
-          Scan our official payment QR to pay <strong>₹99</strong>, then send your payment screenshot along with your copied <strong>Device ID</strong> to receive your personal 12-character Unlock Key.
+          Scan our official payment QR to pay <strong>₹299</strong>, then send your payment screenshot along with your copied <strong>Device ID</strong> to receive your personal 12-character Unlock Key.
         </p>
       </div>
 
@@ -1153,7 +1153,7 @@
   <script src="data/theory_jee.js"></script>
   <script src="data/theory_neet.js"></script>
   <script>
-    // === CREATOR MONETIZATION CONFIG (Paste your Razorpay or Cosmofeed ₹99 link below before uploading) ===
+    // === CREATOR MONETIZATION CONFIG (Paste your Razorpay or Cosmofeed ₹299 link below before uploading) ===
         const LICENSE_SALT = 'PYQZERO#2027$KMG@94X'; // Shared secret between Public App & your Private Key Generator
     const FREE_CHAPTERS_PER_SUBJECT = 4;
 
@@ -3570,8 +3570,8 @@
           pBtn.textContent = 'PRO Active';
           pBtn.disabled = true;
         } else {
-          pSub.textContent = 'Unlock all chapters • ₹99 Lifetime';
-          pBtn.textContent = '₹99 Pro';
+          pSub.textContent = 'Unlock all chapters • ₹299 Lifetime';
+          pBtn.textContent = '₹299 Pro';
           pBtn.disabled = false;
         }
       }
@@ -3957,7 +3957,7 @@
 
       document.getElementById('openProModalBtn').addEventListener('click', openProModal);
       document.getElementById('copyDeviceIdBtn').addEventListener('click', () => {
-        copyTextSafe(state.deviceId || getOrCreateDeviceId(), 'Device ID copied! Send it with your ₹99 QR payment screenshot.');
+        copyTextSafe(state.deviceId || getOrCreateDeviceId(), 'Device ID copied! Send it with your ₹299 QR payment screenshot.');
       });
       
       document.getElementById('closeProModalBtn').addEventListener('click', closeAllModals);

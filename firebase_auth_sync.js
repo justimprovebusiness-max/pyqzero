@@ -14,7 +14,19 @@
   let fbApp = null;
   let fbAuth = null;
   let fbDb = null;
-  let currentUser = null;
+  const USER_CACHE_KEY = APP_KEY + '_auth_user_cache_v1';
+  function readCachedUser() {
+    try { const u = JSON.parse(localStorage.getItem(USER_CACHE_KEY) || 'null'); return (u && u.uid) ? u : null; }
+    catch (_) { return null; }
+  }
+  function saveCachedUser(user) {
+    try {
+      if (user && user.uid) localStorage.setItem(USER_CACHE_KEY, JSON.stringify({
+        uid: user.uid, email: user.email || '', displayName: user.displayName || '', photoURL: user.photoURL || '' }));
+      else localStorage.removeItem(USER_CACHE_KEY);
+    } catch (_) {}
+  }
+  let currentUser = readCachedUser();
   let syncInProgress = false;
 
   function isConfigValid(cfg) {
@@ -50,17 +62,24 @@
       fbApp = window.firebase.apps.length ? window.firebase.app() : window.firebase.initializeApp(cfg);
       fbAuth = window.firebase.auth();
       fbDb = window.firebase.firestore();
+      // Persistent login: LOCAL persistence survives reload / app close / PWA restart
+      try { await fbAuth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL); } catch (_) {}
       fbReady = true;
+
+      try {
+        const redir = await fbAuth.getRedirectResult();
+        if (redir && redir.user) { currentUser = redir.user; saveCachedUser(redir.user); updateHeaderButton(); }
+      } catch (_) {}
 
       fbAuth.onAuthStateChanged(async (user) => {
         currentUser = user || null;
+        saveCachedUser(currentUser);
         updateHeaderButton();
         if (currentUser) {
+          pullProfileFromCloud();
           await syncNow(true);
         }
       });
-
-      try { await fbAuth.getRedirectResult(); } catch (_) {}
       return true;
     } catch (e) {
       console.warn('[Firebase Sync] Offline or init failed:', e);
@@ -156,6 +175,7 @@
       showMsg('Could not load Firebase SDK');
       return;
     }
+    try { await fbAuth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL); } catch (_) {}
     const provider = new window.firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     try {
@@ -175,10 +195,10 @@
   }
 
   async function signOutGoogle() {
-    if (!fbAuth) return;
+    try { if (fbAuth) await fbAuth.signOut(); } catch (_) {}
     try {
-      await fbAuth.signOut();
       currentUser = null;
+      saveCachedUser(null);
       updateHeaderButton();
       closeAccountModal();
       showMsg('Signed out');
@@ -193,7 +213,7 @@
     const btn = document.getElementById(BTN_ID);
     if (!btn) return;
     if (currentUser) {
-      const name = (currentUser.displayName || currentUser.email || 'Account').split(' ')[0];
+      const name = profileDisplayName().split(' ')[0];
       const pic = currentUser.photoURL
         ? '<img src="' + currentUser.photoURL + '" alt="" style="width:18px;height:18px;border-radius:999px;object-fit:cover;">'
         : '<span style="width:18px;height:18px;border-radius:999px;background:#0d9488;color:#fff;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;">' + name.charAt(0).toUpperCase() + '</span>';
@@ -267,17 +287,149 @@
     if (!btn) return;
     updateHeaderButton();
     btn.addEventListener('click', () => {
-      if (currentUser) openAccountModal();
+      if (currentUser) openProfileSheet();
       else signInWithGoogle();
     });
   }
 
   window[APP_KEY.toUpperCase() + '_CLOUD'] = { signInWithGoogle, signOutGoogle, syncNow, openAccountModal };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { bindHeader(); ensureFirebaseInit(); });
-  } else {
+  function bootAuth() {
     bindHeader();
     ensureFirebaseInit();
+    window.addEventListener('online', () => ensureFirebaseInit());
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && !fbReady) ensureFirebaseInit();
+    });
   }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootAuth);
+  } else {
+    bootAuth();
+  }
+
+  /* ===== Student Profile (added 2027-01-01) =====
+     Header avatar/name -> profile sheet. Offline-first: localStorage,
+     synced to Firestore users/{uid}.profile (merge, progress untouched). */
+  const PROFILE_KEY = 'pyqzero_profile_v1';
+  const PROFILE_ACCENT = '#4f46e5';
+  const PROFILE_CLASSES = ["Class 11", "Class 12", "Dropper"];
+  const PROFILE_EXAMS = ["NEET UG", "JEE Main", "JEE Advanced", "NEET + JEE"];
+  const PROFILE_YEARS = ["2027", "2028", "2029"];
+
+  function readProfile() {
+    try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null') || {}; }
+    catch (_) { return {}; }
+  }
+  function profileDisplayName() {
+    const p = readProfile();
+    return (p.name || (currentUser && currentUser.displayName) || 'Student').trim();
+  }
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  async function saveProfile(profile) {
+    profile.updatedAt = Date.now();
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (_) {}
+    updateHeaderButton();
+    if (fbDb && currentUser && currentUser.uid && navigator.onLine) {
+      try {
+        await fbDb.collection('users').doc(currentUser.uid).set(
+          { profile: profile, profileUpdatedAt: profile.updatedAt }, { merge: true });
+        return true;
+      } catch (_) { return false; }
+    }
+    return false;
+  }
+  async function pullProfileFromCloud() {
+    if (!fbDb || !currentUser || !currentUser.uid || !navigator.onLine) return;
+    try {
+      const snap = await fbDb.collection('users').doc(currentUser.uid).get();
+      const cloud = snap.exists ? (snap.data() || {}).profile : null;
+      if (cloud && typeof cloud === 'object') {
+        const local = readProfile();
+        if (!local.updatedAt || (cloud.updatedAt || 0) > local.updatedAt) {
+          try { localStorage.setItem(PROFILE_KEY, JSON.stringify(cloud)); } catch (_) {}
+          updateHeaderButton();
+        }
+      }
+    } catch (_) {}
+  }
+  function profileField(label, inner) {
+    return '<label style="display:block;margin-bottom:12px;"><span style="display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.6;margin-bottom:5px;">' + label + '</span>' + inner + '</label>';
+  }
+  function openProfileSheet() {
+    if (!currentUser) { signInWithGoogle(); return; }
+    closeProfileSheet();
+    const p = readProfile();
+    const dark = document.documentElement.classList.contains('dark') ||
+      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches &&
+       !document.documentElement.classList.contains('light'));
+    const bg = dark ? '#141d19' : '#ffffff';
+    const fg = dark ? '#e7f0ea' : '#0f172a';
+    const sub = dark ? 'rgba(231,240,234,.55)' : '#64748b';
+    const fieldBg = dark ? 'rgba(255,255,255,.06)' : '#f8fafc';
+    const border = dark ? 'rgba(255,255,255,.12)' : '#e2e8f0';
+    const inputStyle = 'width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid ' + border + ';border-radius:12px;background:' + fieldBg + ';color:' + fg + ';font-size:14px;outline:none;';
+    const name = p.name || currentUser.displayName || '';
+    const pic = currentUser.photoURL
+      ? '<img src="' + escHtml(currentUser.photoURL) + '" alt="" referrerpolicy="no-referrer" style="width:56px;height:56px;border-radius:999px;object-fit:cover;">'
+      : '<div style="width:56px;height:56px;border-radius:999px;background:' + PROFILE_ACCENT + ';color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;">' + escHtml((name || 'S').charAt(0).toUpperCase()) + '</div>';
+    const opts = (list, val) => list.map((o) =>
+      '<option value="' + escHtml(o) + '"' + (String(val || '') === String(o) ? ' selected' : '') + '>' + escHtml(o) + '</option>').join('');
+    const wrap = document.createElement('div');
+    wrap.id = 'ji-profile-sheet';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:99995;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;';
+    wrap.innerHTML =
+      '<div style="background:' + bg + ';color:' + fg + ';width:100%;max-width:440px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:20px 20px 28px;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 -12px 40px rgba(0,0,0,.25);">' +
+        '<div style="width:40px;height:4px;border-radius:999px;background:' + border + ';margin:0 auto 16px;"></div>' +
+        '<div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">' + pic +
+          '<div style="min-width:0;flex:1;"><div style="font-weight:800;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escHtml(name || 'Student') + '</div>' +
+          '<div style="font-size:12px;color:' + sub + ';overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escHtml(currentUser.email || '') + '</div>' +
+          '<div style="font-size:11px;color:' + PROFILE_ACCENT + ';font-weight:700;margin-top:2px;">● Signed in · stays logged in</div></div>' +
+          '<button type="button" id="ji-profile-close" aria-label="Close" style="border:none;background:' + fieldBg + ';color:' + fg + ';width:32px;height:32px;border-radius:999px;font-size:17px;cursor:pointer;flex-shrink:0;">&times;</button>' +
+        '</div>' +
+        profileField('Your name', '<input id="ji-pf-name" type="text" maxlength="60" placeholder="e.g. Om Awate" value="' + escHtml(name) + '" style="' + inputStyle + '">') +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">' +
+          profileField('Class', '<select id="ji-pf-class" style="' + inputStyle + '">' + opts(PROFILE_CLASSES, p.classLevel) + '</select>') +
+          profileField('Target year', '<select id="ji-pf-year" style="' + inputStyle + '">' + opts(PROFILE_YEARS, p.targetYear) + '</select>') +
+        '</div>' +
+        profileField('Target exam', '<select id="ji-pf-exam" style="' + inputStyle + '">' + opts(PROFILE_EXAMS, p.targetExam) + '</select>') +
+        profileField('Phone / WhatsApp (optional)', '<input id="ji-pf-phone" type="tel" maxlength="15" placeholder="10-digit number" value="' + escHtml(p.phone || '') + '" style="' + inputStyle + '">') +
+        profileField('Telegram username (optional)', '<input id="ji-pf-telegram" type="text" maxlength="40" placeholder="@username" value="' + escHtml(p.telegram || '') + '" style="' + inputStyle + '">') +
+        '<button type="button" id="ji-profile-save" style="width:100%;padding:13px;border:none;border-radius:14px;background:' + PROFILE_ACCENT + ';color:#fff;font-weight:800;font-size:14px;cursor:pointer;margin-top:2px;">Save Profile</button>' +
+        '<div style="display:flex;gap:10px;margin-top:10px;">' +
+          '<button type="button" id="ji-profile-sync" style="flex:1;padding:11px;border:1px solid ' + border + ';border-radius:12px;background:transparent;color:' + fg + ';font-weight:700;font-size:13px;cursor:pointer;">Sync Now</button>' +
+          '<button type="button" id="ji-profile-signout" style="flex:1;padding:11px;border:1px solid ' + border + ';border-radius:12px;background:transparent;color:#dc2626;font-weight:700;font-size:13px;cursor:pointer;">Sign Out</button>' +
+        '</div>' +
+        '<div style="font-size:11px;color:' + sub + ';text-align:center;margin-top:12px;">Profile is saved on this device and synced to your account.</div>' +
+      '</div>';
+    wrap.addEventListener('click', (e) => { if (e.target === wrap) closeProfileSheet(); });
+    document.body.appendChild(wrap);
+    document.getElementById('ji-profile-close').onclick = closeProfileSheet;
+    document.getElementById('ji-profile-save').onclick = async () => {
+      const btn = document.getElementById('ji-profile-save');
+      btn.textContent = 'Saving…'; btn.disabled = true;
+      const profile = {
+        name: document.getElementById('ji-pf-name').value.trim(),
+        classLevel: document.getElementById('ji-pf-class').value,
+        targetYear: document.getElementById('ji-pf-year').value,
+        targetExam: document.getElementById('ji-pf-exam').value,
+        phone: document.getElementById('ji-pf-phone').value.trim(),
+        telegram: document.getElementById('ji-pf-telegram').value.trim().replace(/^@/, ''),
+        email: currentUser.email || '',
+        photoURL: currentUser.photoURL || ''
+      };
+      const synced = await saveProfile(profile);
+      closeProfileSheet();
+      showMsg('Profile saved' + (synced ? ' & synced!' : ' on this device'));
+    };
+    document.getElementById('ji-profile-sync').onclick = () => { syncNow(false); };
+    document.getElementById('ji-profile-signout').onclick = () => { closeProfileSheet(); signOutGoogle(); };
+  }
+  function closeProfileSheet() {
+    const el = document.getElementById('ji-profile-sheet');
+    if (el) el.remove();
+  }
+  window.JIProfile = { open: openProfileSheet, get: readProfile, save: saveProfile };
 })();
