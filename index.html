@@ -93,22 +93,6 @@
     .tap-target {
       min-height: 44px;
     }
-    .pz-bio-label {
-      transition: filter 0.18s ease, opacity 0.18s ease;
-    }
-    .pz-labels-hidden .pz-bio-label:not(.pz-revealed) {
-      filter: blur(5px);
-      opacity: 0.22;
-      cursor: pointer;
-    }
-    .pz-labels-hidden .pz-bio-label:not(.pz-revealed):hover {
-      opacity: 0.45;
-    }
-    .pz-labels-hidden .pz-bio-label.pz-revealed {
-      filter: none;
-      opacity: 1;
-      text-decoration: underline;
-    }
     .safe-bottom {
       padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
     }
@@ -624,21 +608,6 @@
             <i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i>
           </button>
 
-          <button id="openSpecialDiagramsBtn" type="button" class="hub-row w-full px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3 text-left">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-9 h-9 rounded-xl accent-soft flex items-center justify-center shrink-0">
-                <i data-lucide="image" class="w-4 h-4"></i>
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-sm font-semibold tracking-tight">Special Diagrams Vault</span>
-                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold accent-soft">115 Diagrams</span>
-                </div>
-                <p class="text-xs text-muted truncate mt-0.5">NEET (50) &amp; JEE (65) Verified NCERT, Circuit, Optics &amp; Graph PYQs</p>
-              </div>
-            </div>
-            <i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i>
-          </button>
 
           <button id="openTheoryViewBtn" type="button" class="hub-row w-full px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3 text-left">
             <div class="flex items-center gap-3.5 min-w-0">
@@ -713,9 +682,6 @@
           </div>
           <button id="highYieldFilterBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold surface-card text-muted hover:opacity-80 transition">
             High Yield
-          </button>
-          <button id="diagramsFilterBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold surface-card text-muted hover:opacity-80 transition">
-            Diagrams
           </button>
           <div class="relative flex-1 sm:flex-initial">
             <i data-lucide="search" class="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -793,9 +759,6 @@
           </button>
           <button id="highRfToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold surface-card text-muted hover:opacity-80 transition">
             High-RF Only
-          </button>
-          <button id="solveDiagToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold surface-card text-muted hover:opacity-80 transition">
-            Diagrams
           </button>
           <select id="sortSelect" class="px-2.5 py-1.5 text-xs font-medium rounded-lg surface-card focus:outline-none focus:ring-1 focus:ring-zinc-400" aria-label="Sort questions">
             <option value="RF_DESC">Most Repeated First</option>
@@ -1094,7 +1057,7 @@
         <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i> All JEE &amp; NEET PYQs unlocked, chapter-wise</li>
         <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i> Timed tests with +4 / &minus;1 marking</li>
         <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i> Daily target &amp; weak-question revision</li>
-        <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i> Diagrams &amp; formula vault &middot; Instant progress sync</li>
+        <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i> Formula vault &middot; Instant progress sync</li>
       </ul>
 
       <div class="mt-6 flex flex-col gap-2">
@@ -1154,29 +1117,10 @@
     </div>
   </div>
 
-  <!-- Diagram Zoom Modal -->
-  <div id="diagramZoomModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm">
-    <div class="surface-card rounded-2xl w-full max-w-3xl p-4 sm:p-5 space-y-3 shadow-2xl">
-      <div class="flex items-center justify-between gap-2 flex-wrap">
-        <div id="diagramZoomTitle" class="text-sm font-bold truncate">Diagram</div>
-        <div class="flex items-center gap-1.5">
-          <button id="diagZoomOutBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold surface-subtle hover:opacity-80" aria-label="Zoom out">−</button>
-          <button id="diagZoomResetBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold surface-subtle hover:opacity-80">100%</button>
-          <button id="diagZoomInBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold surface-subtle hover:opacity-80" aria-label="Zoom in">+</button>
-          <button id="closeDiagramZoomBtn" type="button" class="ml-1 px-3 py-1 rounded-lg text-xs font-semibold bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-85">Close</button>
-        </div>
-      </div>
-      <div id="diagramZoomViewport" class="rounded-xl bg-[var(--bg-card)] border border-[var(--border-col)] p-4 overflow-auto max-h-[75vh] flex items-center justify-center">
-        <div id="diagramZoomBody" class="w-full transition-transform duration-150 origin-center"></div>
-      </div>
-    </div>
-  </div>
 
   <!-- Toast -->
   <div id="toastEl" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold shadow-lg"></div>
 
-  <script src="data/diagrams.js"></script>
-  <script src="data/diagrams_neet_special.js"></script>
   <script src="ai_explainer_private.js"></script>
   <script src="data/theory_jee.js"></script>
   <script src="data/theory_neet.js"></script>
@@ -1353,7 +1297,6 @@
       specialDeck: null,
       highRfOnly: false,
       highYieldOnly: false,
-      diagramsOnly: false,
       latestSyllabusOnly: true,
       dailyGoal: 25,
       dailyLog: {},
@@ -1463,7 +1406,7 @@
     }
 
     function closeAllModals() {
-      ['proUnlockModal', 'testResultModal', 'adminKeyGenModal', 'formulaModal', 'diagramZoomModal', 'settingsModal'].forEach(id => {
+      ['proUnlockModal', 'testResultModal', 'adminKeyGenModal', 'formulaModal', 'settingsModal'].forEach(id => {
         const m = document.getElementById(id);
         if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
       });
@@ -1609,7 +1552,6 @@
         if (state.specialDeck === 'BOOKMARKED') return !!p.bookmarked;
         if (state.specialDeck === 'MISTAKES') return !!p.mistake;
         if (state.specialDeck === 'DUE_REVISION') return isDueForRevision(p) || !!p.mistake;
-        if (state.specialDeck === 'SPECIAL_DIAGRAMS') return !!(window.PYQDiagrams && window.PYQDiagrams.getDiagram(item));
 
         if (item.subject !== state.subject) return false;
         if (state.cls !== 'ALL' && item.cls !== state.cls) return false;
@@ -1617,7 +1559,6 @@
           if (!state.selectedChapters.includes(item.chapter)) return false;
         } else if (state.chapter !== 'ALL' && item.chapter !== state.chapter) return false;
         if (state.highRfOnly && (item.rf || 1) < 2) return false;
-        if (state.diagramsOnly && !(window.PYQDiagrams && window.PYQDiagrams.getDiagram(item))) return false;
         return true;
       });
       if (state.sortBy === 'RF_DESC') {
@@ -2257,7 +2198,7 @@
     function renderChaptersView() {
       document.getElementById('chaptersViewTitle').textContent = state.subject;
       document.getElementById('chaptersViewSub').textContent = `${state.exam === 'JEE' ? 'JEE Main' : 'NEET UG'} • 2027 Edition • Tick chapters to combine`;
-      document.getElementById('practiceAllLabel').textContent = state.diagramsOnly ? `Practice ${state.subject} PYQs with Diagrams` : `Practice All Unique ${state.subject} PYQs`;
+      document.getElementById('practiceAllLabel').textContent = `Practice All Unique ${state.subject} PYQs`;
 
       document.querySelectorAll('.cls-btn').forEach(btn => {
         const active = btn.dataset.cls === state.cls;
@@ -2272,12 +2213,11 @@
         if (state.latestSyllabusOnly && item.sil === 0) continue;
         if (state.cls !== 'ALL' && item.cls !== state.cls) continue;
         if (!map.has(item.chapter)) {
-          map.set(item.chapter, { name: item.chapter, cls: item.cls, sil: item.sil, total: 0, solved: 0, highRf: 0, diagCount: 0 });
+          map.set(item.chapter, { name: item.chapter, cls: item.cls, sil: item.sil, total: 0, solved: 0, highRf: 0 });
         }
         const entry = map.get(item.chapter);
         entry.total++;
         if ((item.rf || 1) >= 2) entry.highRf++;
-        if (window.PYQDiagrams && window.PYQDiagrams.getDiagram(item)) entry.diagCount++;
         if (state.progress[item.id]?.solved) entry.solved++;
       }
 
@@ -2288,14 +2228,8 @@
           ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold accent-bg text-white transition'
           : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold surface-card text-muted hover:opacity-80 transition';
       }
-      const diagBtn = document.getElementById('diagramsFilterBtn');
-      if (diagBtn) {
-        diagBtn.className = state.diagramsOnly
-          ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold accent-bg text-white transition'
-          : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold surface-card text-muted hover:opacity-80 transition';
-      }
       const chapters = Array.from(map.values())
-        .filter(c => (!q || c.name.toLowerCase().includes(q)) && (!state.highYieldOnly || HIGH_YIELD_CHAPTERS.has(c.name)) && (!state.diagramsOnly || c.diagCount > 0))
+        .filter(c => (!q || c.name.toLowerCase().includes(q)) && (!state.highYieldOnly || HIGH_YIELD_CHAPTERS.has(c.name)))
         .sort((a, b) => (HIGH_YIELD_CHAPTERS.has(b.name) ? 1 : 0) - (HIGH_YIELD_CHAPTERS.has(a.name) ? 1 : 0) || a.cls.localeCompare(b.cls) || b.highRf - a.highRf);
 
       const grid = document.getElementById('chapterGrid');
@@ -2395,8 +2329,6 @@
             ? 'Mistakes'
             : state.specialDeck === 'DUE_REVISION'
               ? 'Due Revision'
-              : state.specialDeck === 'SPECIAL_DIAGRAMS'
-                ? 'Special Diagrams Vault'
               : (state.chapter === 'MULTI' ? `${state.selectedChapters.length} Selected Chapters (${state.subject})` : (state.chapter === 'ALL' ? `All ${state.subject} Chapters` : state.chapter));
       document.getElementById('activeChapterTitle').textContent = title;
 
@@ -2412,12 +2344,6 @@
       highRfBtn.className = state.highRfOnly
         ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold accent-bg text-white transition'
         : 'px-2.5 py-1.5 rounded-lg text-xs font-medium surface-card text-muted hover:opacity-80 transition';
-      const sDiagBtn = document.getElementById('solveDiagToggleBtn');
-      if (sDiagBtn) {
-        sDiagBtn.className = state.diagramsOnly
-          ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold accent-bg text-white transition'
-          : 'px-2.5 py-1.5 rounded-lg text-xs font-medium surface-card text-muted hover:opacity-80 transition';
-      }
 
       const host = document.getElementById('questionCardHost');
       const counterEl = document.getElementById('activeQuestionCounter');
@@ -2451,9 +2377,6 @@
       const userAns = isTest ? state.testAnswers[q.id] : prog.userAns;
       const hasAnswered = !isTest && prog.solved;
       const rf = q.rf || 1;
-      const diag = window.PYQDiagrams ? window.PYQDiagrams.getDiagram(q) : null;
-      const qDiagHtml = (diag && diag.placement === 'question') ? window.PYQDiagrams.renderBlock(diag) : '';
-      const solDiagHtml = (diag && diag.placement === 'solution') ? window.PYQDiagrams.renderBlock(diag) : '';
       const repeats = q.repeats || [];
 
       counterEl.textContent = `${state.currentIndex + 1} / ${deck.length}`;
@@ -2585,7 +2508,6 @@
           </div>
           <div class="text-sm sm:text-base font-semibold math-scroll">${ansFullText}</div>
           ${q.sol ? `<div class="text-sm sm:text-[15px] leading-7 text-[var(--text-main)] pt-3 border-t border-[var(--border-col)] math-scroll">${formatMathText(q.sol)}</div>` : `<div class="text-xs sm:text-sm text-muted pt-2.5 border-t border-[var(--border-col)]">Verified against official ${escapeHtml(q.tag)} key • NCERT Class ${escapeHtml(q.cls)} ${escapeHtml(q.subject)}. Tap <strong>Chapter Formulas</strong> above for the governing equations.</div>`}
-          ${solDiagHtml}
         </div>
       ` : '';
 
@@ -2622,7 +2544,6 @@
         <div class="text-sm sm:text-[15px] font-medium leading-relaxed break-words math-scroll">
           ${formatMathText(q.q)}
         </div>
-        ${qDiagHtml}
 
         ${interactiveHtml}
         ${footerActions}
@@ -2659,67 +2580,6 @@
 
       host.querySelectorAll('.inline-formula-btn').forEach(btn => {
         btn.addEventListener('click', openFormulaModal);
-      });
-
-      const openDiagramZoom = (card) => {
-        const svgWrap = card?.querySelector('.pz-diagram-svg');
-        const modal = document.getElementById('diagramZoomModal');
-        const body = document.getElementById('diagramZoomBody');
-        const title = document.getElementById('diagramZoomTitle');
-        const resetBtn = document.getElementById('diagZoomResetBtn');
-        if (!modal || !body || !svgWrap) return;
-        title.textContent = card.querySelector('.text-xs.font-semibold')?.textContent || 'Diagram';
-        const suffix = '_zm' + Date.now();
-        let cloned = svgWrap.innerHTML.replace(/id="(pzm\d+_[a-z]+)"/g, 'id="$1' + suffix + '"');
-        cloned = cloned.replace(/url\(#(pzm\d+_[a-z]+)\)/g, 'url(#$1' + suffix + ')');
-        body.innerHTML = cloned;
-        body.dataset.scale = '1';
-        body.style.transform = 'scale(1)';
-        if (resetBtn) resetBtn.textContent = '100%';
-        const svgEl = body.querySelector('svg');
-        if (svgEl) { svgEl.classList.remove('max-h-[285px]', 'max-h-[290px]'); svgEl.classList.add('max-h-[66vh]'); }
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      };
-      host.querySelectorAll('.pz-zoom-diagram-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openDiagramZoom(btn.closest('.pz-diagram-card'));
-        });
-      });
-      host.querySelectorAll('.pz-diagram-svg').forEach(box => {
-        box.addEventListener('click', (e) => {
-          if (box.classList.contains('pz-labels-hidden') && e.target.closest('.pz-bio-label')) return;
-          openDiagramZoom(box.closest('.pz-diagram-card'));
-        });
-      });
-
-      host.querySelectorAll('.pz-toggle-labels-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const card = btn.closest('.pz-diagram-card');
-          const svgWrap = card?.querySelector('.pz-diagram-svg');
-          const hint = card?.querySelector('.pz-label-hint');
-          if (!svgWrap) return;
-          const hidden = svgWrap.classList.toggle('pz-labels-hidden');
-          btn.textContent = hidden ? 'Show Labels' : 'Hide Labels';
-          btn.classList.toggle('accent-bg', hidden);
-          btn.classList.toggle('text-white', hidden);
-          if (hint) hint.classList.toggle('hidden', !hidden);
-          if (!hidden) {
-            svgWrap.querySelectorAll('.pz-bio-label').forEach(el => el.classList.remove('pz-revealed'));
-          }
-        });
-      });
-
-      host.querySelectorAll('.pz-bio-label').forEach(lbl => {
-        lbl.addEventListener('click', (e) => {
-          const wrap = lbl.closest('.pz-diagram-svg');
-          if (wrap && wrap.classList.contains('pz-labels-hidden')) {
-            e.stopPropagation();
-            lbl.classList.toggle('pz-revealed');
-          }
-        });
       });
 
       document.getElementById('toggleSolBtn')?.addEventListener('click', () => {
@@ -3719,17 +3579,6 @@
         window.location.href = 'ncert/index.html';
       });
 
-      document.getElementById('openSpecialDiagramsBtn').addEventListener('click', () => {
-        ensureAllExamPartsLoaded(state.exam, () => {
-          state.specialDeck = 'SPECIAL_DIAGRAMS';
-          state.currentIndex = 0;
-          state.showSolution = false;
-          state.showCluster = false;
-          state.view = 'SOLVE';
-          renderApp();
-        });
-      });
-
       document.getElementById('homeSavedBtn').addEventListener('click', () => {
         ensureAllExamPartsLoaded(state.exam, () => {
           state.specialDeck = 'BOOKMARKED';
@@ -3898,37 +3747,8 @@
         renderChaptersView();
         if (window.lucide) lucide.createIcons();
       });
-      document.getElementById('diagramsFilterBtn')?.addEventListener('click', () => {
-        state.diagramsOnly = !state.diagramsOnly;
-        renderChaptersView();
-        if (window.lucide) lucide.createIcons();
-      });
       document.getElementById('openFormulasBtn')?.addEventListener('click', openFormulaModal);
       document.getElementById('closeFormulaModalBtn')?.addEventListener('click', closeAllModals);
-      document.getElementById('closeDiagramZoomBtn')?.addEventListener('click', closeAllModals);
-      document.getElementById('diagramZoomModal')?.addEventListener('click', e => {
-        if (e.target.id === 'diagramZoomModal') closeAllModals();
-      });
-      const applyDiagZoom = (delta) => {
-        const body = document.getElementById('diagramZoomBody');
-        const resetBtn = document.getElementById('diagZoomResetBtn');
-        if (!body) return;
-        const cur = parseFloat(body.dataset.scale || '1');
-        const next = delta === 0 ? 1 : Math.min(2.2, Math.max(0.8, +(cur + delta).toFixed(2)));
-        body.dataset.scale = String(next);
-        body.style.transform = `scale(${next})`;
-        if (resetBtn) resetBtn.textContent = `${Math.round(next * 100)}%`;
-      };
-      document.getElementById('diagZoomInBtn')?.addEventListener('click', () => applyDiagZoom(0.25));
-      document.getElementById('diagZoomOutBtn')?.addEventListener('click', () => applyDiagZoom(-0.25));
-      document.getElementById('diagZoomResetBtn')?.addEventListener('click', () => applyDiagZoom(0));
-      document.getElementById('solveDiagToggleBtn')?.addEventListener('click', () => {
-        state.diagramsOnly = !state.diagramsOnly;
-        state.currentIndex = 0;
-        state.showSolution = false;
-        state.showCluster = false;
-        renderApp();
-      });
       document.getElementById('formulaModal')?.addEventListener('click', e => {
         if (e.target.id === 'formulaModal') closeAllModals();
       });

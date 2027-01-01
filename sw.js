@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pyqzero-private-ai-v11-quiz-default';
+const CACHE_NAME = 'pyqzero-private-ai-v12-nodiagrams';
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -8,8 +8,6 @@ const CORE_ASSETS = [
   "./manifest.json",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
-  "./data/diagrams.js",
-  "./data/diagrams_neet_special.js",
   "./ncert/index.html",
   "./ncert/manifest.json",
   "./ncert/bioscope.html",
