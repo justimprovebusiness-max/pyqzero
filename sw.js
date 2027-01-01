@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pyqzero-private-ai-v12-nodiagrams';
+const CACHE_NAME = 'pyqzero-private-ai-v13-diagrams-inline';
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -19,6 +19,8 @@ const CORE_ASSETS = [
   "./ncert/icons/icon_bioscope.jpg",
   "./ncert/icons/icon_chemscope.jpg",
   "./ncert/icons/icon_physcope.jpg",
+  "./data/diagrams.js",
+  "./data/diagrams_neet_special.js",
   "./data/theory_jee.js",
   "./data/theory_neet.js",
   "./assets/vendor/auto-render.min.js",
