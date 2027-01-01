@@ -494,8 +494,67 @@
   <!-- Main Content -->
   <main class="pz-elevated-frame flex-1 w-full max-w-5xl mx-auto px-4 sm:px-7 py-6 sm:py-8">
 
+    <!-- ==================== VIEW 0: LANDING / CHOOSE EXAM ==================== -->
+    <section id="landingView" class="space-y-5">
+      <div class="text-center space-y-2 pt-2 sm:pt-6">
+        <div class="text-[11px] font-semibold tracking-[0.18em] uppercase accent-text">PYQZero • JEE + NEET</div>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">Choose your exam</h1>
+        <p class="text-sm text-muted max-w-md mx-auto leading-relaxed">Zero repeats. Sirf verified unique chapter-wise PYQs — pehle exam chuno, phir practice shuru karo.</p>
+        <div class="pt-1">
+          <button id="landingContinueBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold surface-subtle card-interactive tap-target">
+            <i data-lucide="play" class="w-3.5 h-3.5 accent-text"></i><span id="landingContinueText">Continue</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 max-w-3xl mx-auto w-full">
+        <button type="button" data-landing-exam="JEE" class="surface-card card-interactive tap-target rounded-3xl p-5 sm:p-6 text-left space-y-4 w-full">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-12 h-12 rounded-2xl accent-soft flex items-center justify-center shrink-0"><i data-lucide="sigma" class="w-6 h-6"></i></div>
+            <i data-lucide="arrow-right" class="w-5 h-5 text-muted shrink-0 mt-1"></i>
+          </div>
+          <div class="space-y-1">
+            <div class="text-2xl font-bold tracking-tight">JEE Main</div>
+            <p class="text-xs sm:text-sm text-muted">Physics • Chemistry • Maths</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-1 rounded-lg text-[11px] font-bold surface-subtle"><span id="landingJeeCount">6,251</span> unique PYQs</span>
+            <span class="px-2 py-1 rounded-lg text-[11px] font-semibold surface-subtle text-muted"><span id="landingJeeChapters">86</span> chapters</span>
+          </div>
+        </button>
+
+        <button type="button" data-landing-exam="NEET" class="surface-card card-interactive tap-target rounded-3xl p-5 sm:p-6 text-left space-y-4 w-full">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-12 h-12 rounded-2xl accent-soft flex items-center justify-center shrink-0"><i data-lucide="dna" class="w-6 h-6"></i></div>
+            <i data-lucide="arrow-right" class="w-5 h-5 text-muted shrink-0 mt-1"></i>
+          </div>
+          <div class="space-y-1">
+            <div class="text-2xl font-bold tracking-tight">NEET UG</div>
+            <p class="text-xs sm:text-sm text-muted">Physics • Chemistry • Biology</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-1 rounded-lg text-[11px] font-bold surface-subtle"><span id="landingNeetCount">3,190</span> unique PYQs</span>
+            <span class="px-2 py-1 rounded-lg text-[11px] font-semibold surface-subtle text-muted"><span id="landingNeetChapters">70</span> chapters</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="max-w-3xl mx-auto w-full space-y-2.5">
+        <div class="flex items-center justify-between px-0.5">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">Quick practice</h2>
+          <span class="text-[11px] text-muted" id="landingQuickExamLabel">Last exam se khulega</span>
+        </div>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" data-landing-quick="daily" class="surface-subtle card-interactive tap-target rounded-xl p-3 text-left space-y-1.5"><i data-lucide="target" class="w-4 h-4 accent-text"></i><div class="text-xs sm:text-sm font-semibold">Daily Target</div></button>
+          <button type="button" data-landing-quick="timed" class="surface-subtle card-interactive tap-target rounded-xl p-3 text-left space-y-1.5"><i data-lucide="timer" class="w-4 h-4 accent-text"></i><div class="text-xs sm:text-sm font-semibold">Timed Test</div></button>
+          <button type="button" data-landing-quick="saved" class="surface-subtle card-interactive tap-target rounded-xl p-3 text-left space-y-1.5"><i data-lucide="bookmark" class="w-4 h-4 accent-text"></i><div class="text-xs sm:text-sm font-semibold">Saved</div></button>
+          <button type="button" data-landing-quick="mistakes" class="surface-subtle card-interactive tap-target rounded-xl p-3 text-left space-y-1.5"><i data-lucide="alert-circle" class="w-4 h-4 accent-text"></i><div class="text-xs sm:text-sm font-semibold">Mistakes</div></button>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 1: HOME SCREEN ==================== -->
-    <section id="homeView" class="space-y-6">
+    <section id="homeView" class="hidden space-y-6">
       <!-- Minimal Hero & Progress Overview -->
       <div class="surface-card rounded-2xl p-5 sm:p-6 space-y-5">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -1321,9 +1380,17 @@
       });
     }
 
+    const LAST_EXAM_KEY = 'pyqzero_last_exam_v1';
+    function getLastExam() {
+      try { const v = localStorage.getItem(LAST_EXAM_KEY); return (v === 'JEE' || v === 'NEET') ? v : null; } catch (e) { return null; }
+    }
+    function rememberExam(exam) {
+      try { localStorage.setItem(LAST_EXAM_KEY, exam); } catch (e) {}
+    }
+
     const state = {
-      view: 'HOME',
-      exam: 'JEE',
+      view: 'LANDING',
+      exam: getLastExam() || 'JEE',
       subject: 'Physics',
       cls: 'ALL',
       chapter: 'ALL',
@@ -2106,7 +2173,7 @@
 
     function renderNavbar() {
       document.querySelectorAll('.exam-btn').forEach(btn => {
-        const active = btn.dataset.exam === state.exam;
+        const active = state.view !== 'LANDING' && btn.dataset.exam === state.exam;
         btn.className = active
           ? 'exam-btn px-3 sm:px-3.5 py-1.5 rounded-md text-xs font-semibold transition bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
           : 'exam-btn px-3 sm:px-3.5 py-1.5 rounded-md text-xs font-medium transition text-muted hover:text-[var(--text-main)]';
@@ -2124,6 +2191,44 @@
       }
       document.getElementById('proStatusBadge').classList.toggle('hidden', !state.isPro);
       document.getElementById('openProModalBtn').classList.toggle('hidden', state.isPro);
+    }
+
+    function examTotals(exam) {
+      const subjects = exam === 'JEE' ? ['Physics', 'Chemistry', 'Maths'] : ['Physics', 'Chemistry', 'Biology'];
+      let count = 0, chapters = 0;
+      for (const subj of subjects) {
+        const info = PART_MANIFEST[exam]?.[subj] || {};
+        count += state.latestSyllabusOnly ? (info.silCount ?? info.count ?? 0) : (info.count || 0);
+        chapters += state.latestSyllabusOnly ? (info.silChapters ?? info.chapters ?? 0) : (info.chapters || 0);
+      }
+      return { count, chapters };
+    }
+
+    function renderLandingView() {
+      const jee = examTotals('JEE');
+      const neet = examTotals('NEET');
+      document.getElementById('landingJeeCount').textContent = jee.count.toLocaleString();
+      document.getElementById('landingJeeChapters').textContent = jee.chapters.toLocaleString();
+      document.getElementById('landingNeetCount').textContent = neet.count.toLocaleString();
+      document.getElementById('landingNeetChapters').textContent = neet.chapters.toLocaleString();
+      const last = getLastExam();
+      const chip = document.getElementById('landingContinueBtn');
+      chip.classList.toggle('hidden', !last);
+      chip.classList.toggle('inline-flex', !!last);
+      if (last) document.getElementById('landingContinueText').textContent = 'Continue ' + (last === 'JEE' ? 'JEE Main' : 'NEET UG');
+      document.getElementById('landingQuickExamLabel').textContent = last
+        ? 'Quick practice: ' + (last === 'JEE' ? 'JEE Main' : 'NEET UG')
+        : 'Quick practice: JEE Main';
+    }
+
+    function chooseExam(exam) {
+      state.exam = exam;
+      rememberExam(exam);
+      state.subject = getSubjectsForExam()[0];
+      state.chapter = 'ALL';
+      state.specialDeck = null;
+      state.view = 'HOME';
+      renderApp();
     }
 
     function renderHomeView() {
@@ -3592,6 +3697,7 @@
     function renderApp() {
       renderNavbar();
       const viewMap = {
+        LANDING: 'landingView',
         HOME: 'homeView',
         CHAPTERS: 'chaptersView',
         PAPERS: 'papersView',
@@ -3623,10 +3729,11 @@
 
       document.body.dataset.view = state.view;
       document.querySelectorAll('#pzTabBar button').forEach(b => {
-        b.classList.toggle('active', b.dataset.tab === (state.view === 'CHAPTERS' ? 'HOME' : state.view));
+        b.classList.toggle('active', b.dataset.tab === ((state.view === 'CHAPTERS' || state.view === 'LANDING') ? 'HOME' : state.view));
       });
 
-      if (state.view === 'HOME') renderHomeView();
+      if (state.view === 'LANDING') renderLandingView();
+      else if (state.view === 'HOME') renderHomeView();
       else if (state.view === 'CHAPTERS') renderChaptersView();
       else if (state.view === 'PAPERS') renderPapersView();
       else if (state.view === 'CALC') renderCalcView();
@@ -3644,7 +3751,7 @@
 
       document.getElementById('brandHomeBtn').addEventListener('click', () => {
         if (state.mode === 'TEST') return showToast('Exit timed sprint first');
-        state.view = 'HOME';
+        state.view = 'LANDING';
         state.specialDeck = null;
         renderApp();
       });
@@ -3653,11 +3760,31 @@
         btn.addEventListener('click', () => {
           if (state.mode === 'TEST') return showToast('Exit timed sprint to switch exam');
           state.exam = btn.dataset.exam;
+          rememberExam(state.exam);
           state.subject = getSubjectsForExam()[0];
           state.chapter = 'ALL';
           state.specialDeck = null;
           if (state.view !== 'PAPERS') state.view = 'HOME';
           renderApp();
+        });
+      });
+
+      document.querySelectorAll('[data-landing-exam]').forEach(card => {
+        card.addEventListener('click', () => {
+          if (state.mode === 'TEST') return showToast('Exit timed sprint first');
+          chooseExam(card.dataset.landingExam);
+        });
+      });
+      document.getElementById('landingContinueBtn').addEventListener('click', () => {
+        const last = getLastExam();
+        if (last) chooseExam(last);
+      });
+      document.querySelectorAll('[data-landing-quick]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.mode === 'TEST') return showToast('Exit timed sprint first');
+          chooseExam(getLastExam() || 'JEE');
+          const targetId = { timed: 'homeStartSprintBtn', saved: 'homeSavedBtn', mistakes: 'homeMistakesBtn' }[btn.dataset.landingQuick];
+          if (targetId) document.getElementById(targetId).click();
         });
       });
 
