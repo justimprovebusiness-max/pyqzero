@@ -1,0 +1,19 @@
+{
+  "name": "NCERTZero \u2014 NEET 2027",
+  "short_name": "NCERTZero",
+  "description": "BioScope, ChemScope & PhyScope \u2014 72 NCERT Chapters, 3D Labs, PYQs & Mindmaps",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B1120",
+  "theme_color": "#0B1120",
+  "icons": [
+    {
+      "src": "icons/icon_atlas.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
