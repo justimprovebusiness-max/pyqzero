@@ -1082,7 +1082,7 @@
 
   <!-- Settings Modal -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-[2px] p-4">
-    <div class="pz-modal-card surface-card rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+    <div class="pz-modal-card surface-card rounded-2xl max-w-sm w-full max-h-[92vh] overflow-y-auto p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i data-lucide="settings" class="w-4 h-4 accent-text"></i>
@@ -1150,6 +1150,26 @@
           </button>
         </div>
         <input id="importProgressInput" type="file" accept=".json,application/json" class="hidden" />
+      </div>
+
+
+      <!-- Download App (APK via Telegram) -->
+      <div class="p-3.5 rounded-xl surface-subtle space-y-2.5">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-semibold">Download App</div>
+            <div class="text-[11px] text-muted">Full PYQZero APK phone me install karo</div>
+          </div>
+          <i data-lucide="smartphone" class="w-4 h-4 text-muted shrink-0"></i>
+        </div>
+        <ol class="text-[11px] leading-relaxed text-muted space-y-1 list-decimal list-inside">
+          <li>Telegram par <b>@justimproveofficial</b> ko message karo — "PYQZero chahiye"</li>
+          <li>Apna <b>Student ID</b> bhejo, tumhari personal key banegi</li>
+          <li>APK + key wahi milega — install karo, key daalo, unlock</li>
+        </ol>
+        <a href="https://t.me/justimproveofficial" target="_blank" rel="noopener" class="w-full py-2.5 px-3 rounded-lg text-xs font-bold bg-sky-600 text-white hover:opacity-90 transition inline-flex items-center justify-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Download App — Telegram par jao
+        </a>
       </div>
 
       <!-- Plan Upgrade Shortcut -->

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pyqzero-v16-round2-audit';
+const CACHE_NAME = 'pyqzero-v17-download-app';
 const CORE_ASSETS = [
   "./",
   "./index.html",
